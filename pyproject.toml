@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hoi-toolkit"
+version = "0.2.0"
+description = "高阶相互作用超网络与路径同调工具包（零第三方依赖）"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "hoi_toolkit contributors" }]
+keywords = ["high-order interaction", "hypernetwork", "path homology", "ecology"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+hoi = "hoi_toolkit.cli:main"
+
+[tool.setuptools]
+packages = ["hoi_toolkit", "hoi_toolkit.vendor", "hoi_toolkit.vendor.pathhomfast"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"hoi_toolkit.vendor.pathhomfast" = ["LICENSE", "NOTICE.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
