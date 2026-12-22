@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -262,6 +263,38 @@ def test_persistence_single_level_graph():
         (0, None): 1, (0, 1): 2, (1, 2): 1}
     # 1 维：红三角环在 level1 出现并存活到最后一层
     assert _bars_to_dict(skeleton_persistence(G, degree=1)) == {(1, None): 1}
+
+
+def test_random_graphs_invariants():
+    """固定种子随机 HOI 图（1-2 阶混合）不变量：D^2=0、Betti 非负、条形码存活数=同调维数。"""
+    rng = random.Random(20261222)
+    tested = 0
+    for _ in range(40):
+        n = rng.randint(3, 5)
+        verts = list(range(n))
+        p_edge = rng.choice([0.25, 0.4, 0.55])
+        e1 = [(a, b) for a in verts for b in verts
+              if a != b and rng.random() < p_edge]
+        if not e1:
+            continue
+        interactions = list(e1)
+        for _ in range(rng.randint(0, 3)):
+            edge = rng.choice(e1)
+            v = rng.choice(verts)
+            cand = (v, edge) if rng.random() < 0.5 else (edge, v)
+            if cand[0] != cand[1]:
+                interactions.append(cand)
+        G = HigherOrderDigraph(vertices=verts, interactions=interactions)
+        cx = PrimitivePathComplex(G, max_degree=2, max_paths=6000)
+        assert cx.check_boundary_squared()
+        b = cx.homology().betti
+        assert all(v >= 0 for v in b.values())
+        for d in (0, 1):
+            bars = skeleton_persistence(G, degree=d, max_paths=6000)
+            inf = sum(x["multiplicity"] for x in bars if x["death"] is None)
+            assert inf == b.get(d, 0), (d, inf, b, format_barcode(bars))
+        tested += 1
+    assert tested >= 25
 
 
 # ---------------------------------------------------------------- 5. 态射
