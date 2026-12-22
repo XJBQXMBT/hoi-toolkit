@@ -38,6 +38,10 @@ export PYTHONPATH=/path/to/hoi-toolkit
 
 要求 Python ≥ 3.8，**无第三方依赖**。
 
+> 若安装时遇到 `No matching distribution found for setuptools>=61`，通常是 pip 镜像源
+> 缺少构建依赖。可临时改用官方源：在命令末尾加 `--index-url https://pypi.org/simple`。
+> 本包运行时零第三方依赖，`setuptools` 只在源码构建阶段用到。
+
 安装后验证与最小调用：
 
 ```bash
