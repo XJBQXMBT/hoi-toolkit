@@ -1,6 +1,6 @@
 # hoi_toolkit
 
-从时间序列估计**高阶相互作用超网络**，并计算它的拓扑形状。零第三方依赖，纯 Python 标准库。
+从时间序列估计**高阶相互作用超网络**，并计算它的拓扑形状；0.3 起内置**高阶交互有向图 + 原始 GLMY 同调**（论文 Dong–Zhong–Li）的计算引擎。零第三方依赖，纯 Python 标准库。
 
 ```
 物种 × 时间  ──►  独立增长 + 相互作用  ──►  超网络（节点/边/超边）  ──►  Betti 数 · 持久条码
@@ -31,7 +31,101 @@ export PYTHONPATH=/path/to/hoi_toolkit_repo
 
 要求 Python ≥ 3.8，**无第三方依赖**。
 
-## 快速开始
+## 0.3 新增：高阶交互有向图 + 原始 GLMY 同调
+
+对应论文 *Primitive GLMY Homology of Higher-Order Interaction Digraphs*
+（Jinke Dong, Linan Zhong, Jingyan Li）。它和 0.2 的 IntComplex 树同调是**两套不同的理论**，这里实现的是论文原文那一套：
+
+```
+输入 HOI digraph G ─► 向下封闭校验 ─► 展平 D(G) ─► Ω_*（原始链复形）
+      ─► H_n(G) / H_n(G,G0) / 骨架过滤持续条形码
+```
+
+**数据结构**
+
+- 0 阶交互 = 基础顶点（非 tuple 的可哈希对象，int/str/...）；
+- n 阶交互 = 二元组 `(source, target)`，`ord = ord(src)+ord(tgt)+1`；要求 `source != target`；
+- `G = ⊔ G^p` 满足向下封闭：交互的源、靶以及所有子交互都自动在 G 中；
+- 记号与 `intcomplex.py` 的树一致，例如 `(0, (1, 2))` 表示 0 作用于“1→2”。
+
+```python
+from hoi_toolkit import (
+    HigherOrderDigraph, PrimitivePathComplex, primitive_homology,
+    relative_homology, skeleton_persistence, format_barcode,
+    is_subobject, is_induced_subobject, is_strict_homomorphism,
+    example_7_2,
+)
+
+# 论文例 3.5：2 阶交互有向图
+G = HigherOrderDigraph(
+    vertices=[0, 1, 2],
+    interactions=[(0, 1), (1, 2), (2, 0), (0, (1, 2))],
+)
+G.order                      # 2
+G.levels[2]                  # frozenset({(0, (1, 2))})
+D = G.flatten()              # D(G)：顶点 {0,1,2,(1,2)}，边 4 条
+cx = PrimitivePathComplex(G, max_degree=2)
+cx.dim_omega(0), cx.dim_omega(1)   # Ω_0=4, Ω_1=4（Ω_n=0 for n>=2）
+cx.homology().betti          # {0: 1, 1: 1, 2: 0}
+
+res = primitive_homology(G, max_degree=2, with_generators=True)
+res.betti                    # {0: 1, 1: 1, 2: 0}
+res.generators[1]            # 红三角 e01+e12+e20（新边 0→(1,2) 不参与环）
+
+# 相对同调：例 6.2（G0 = 去掉 2→0 的子对象）
+G0 = HigherOrderDigraph(vertices=[0, 1, 2],
+                        interactions=[(0, 1), (1, 2), (0, (1, 2))])
+relative_homology(G, G0, max_degree=2).betti   # {0: 0, 1: 1, 2: 0}
+
+# 骨架过滤持续条形码：例 7.2
+H = example_7_2()
+format_barcode(skeleton_persistence(H, degree=0))  # { [0,∞], [0,1]x3, [1,2]x2 }
+format_barcode(skeleton_persistence(H, degree=1))  # { [1,∞], [2,∞]x2 }
+```
+
+**接口一览**
+
+| API | 对应论文 | 说明 |
+|---|---|---|
+| `HigherOrderDigraph(vertices, interactions)` | §3.1–3.2 | 自动补全向下封闭；`validate()` 校验非退化/封闭；`levels`、`order`、`skeleton(p)` |
+| `G.flatten()` → `FlatDigraph` | 定义 3.7 | 交互顶点集 `V_G`、边集 `E_G`；`to_dot()` 导出 Graphviz |
+| `G.filtration_flat(p)` | §7 | 固定展平图上的骨架层 `D^(p)(G)`（注意与 `skeleton(p).flatten()` 不同） |
+| `PrimitivePathComplex(D, max_degree, prime=...)` | §2, §4 | 原始链复形 `Ω_*`；`dim_omega(n)`、`D[n]`、`check_boundary_squared()` |
+| `primitive_homology(G/D, max_degree)` | 定义 2.7/2.9、§4 | `H_n(G) ≔ H_n(D(G))`；`with_generators=True` 返回代表闭链 |
+| `relative_homology(G, G0, max_degree)` | 定义 6.1、命题 6.3 | 商链复形 `Ω_n(G)/Ω_n(G0)` 的相对同调 |
+| `skeleton_persistence(G, degree)` | 定义 7.1、例 7.2 | 交互阶持续条形码：`[{degree,birth,death(或 None=∞),multiplicity}]` |
+| `validate_digraph_map / is_strict_homomorphism` | 定义 3.9/3.10 | 校验一般映射（允许坍缩）与严格同态（保阶、不坍缩） |
+| `strict_homomorphism_from_vertices` | 定义 3.10 | 由基础顶点映射递归延拓并校验 |
+
+**数值实现要点（不是朴素筛选）**
+
+1. `Ω_n = {u ∈ A_n | ∂u ∈ A_{n-1}}` 是线性条件：实现把 `∂` 投影到非法 `(n-1)`-路径坐标上求**核**，允许若干路径的非法面相互抵消；不是逐条路径筛选。
+2. 系数在素域 `F_p` 上精确计算（默认 `p=1000003`），无浮点误差；`prime=2` 等均可。
+3. 路径枚举按维数设预算 `max_paths`（默认 200000），超限抛 `ComputationLimitError`，不静默截断。
+4. `skeleton_persistence` 用各层 `H_k(D^(p)) → H_k(D^(q))` 的秩不变量分解条形码，包含孤立交互顶点在低层“出生”的情形（例 7.2 的 `[1,2]×2`）。
+5. 相对同调先把 `Ω_n(G0)` 嵌入 `Ω_n(G)` 坐标，再取补空间与诱导商边界；例 6.2 与 6.9 切除定理均验证到 `H_1 ≅ K`。
+
+**命令行**
+
+```bash
+python -m hoi_toolkit primitive --demo 3.5 --generators
+python -m hoi_toolkit primitive --demo 6.2 --max-degree 2
+python -m hoi_toolkit primitive --demo 7.2 --max-degree 2
+python -m hoi_toolkit primitive --graph graph.json --max-degree 3 --prime 1000003 \
+    --barcode-degree 1 --json out.json
+```
+
+`graph.json` 两种写法都可以：
+
+```json
+{"vertices": [0, 1, 2], "interactions": [[0, 1], [1, 2], [2, 0], [0, [1, 2]]]}
+```
+
+或直接一个交互列表 `[[0, 1], [1, 2], [0, [1, 2]]]`（基础顶点自动收集）。
+
+**边界说明**：`Ω_n` 的维数随有向路径数增长，当前为有限维截断计算（需给 `max_degree`）；论文未给出的 Künneth 公式、Eilenberg–Steenrod 公理验证不在本实现范围内。0.2 的估计/IntComplex 接口保持不变。
+
+## 快速开始（高阶超网络估计）
 
 ```python
 from hoi_toolkit import Dataset, analyze
@@ -99,7 +193,8 @@ GLMY 路径同调通过内嵌 [PathHomFast](https://github.com/WeilabMSU/PathHom
 ## 验证
 
 ```bash
-python tests/test_correctness.py     # 28 项，约 5 秒
+python tests/test_correctness.py     # 原有：28 项，约 5 秒
+python tests/test_higher_order.py    # 0.3 新增：高阶交互有向图 + 原始 GLMY 同调（16 项）
 ```
 
 每一层都用**已知答案**检验，不靠"看起来合理"：
@@ -137,7 +232,7 @@ python examples/figure_roundtrip.py  # 已知超图 → 数据 → 盲估 → �
 
 | 项 | 状态 |
 |---|---|
-| API | `0.2.x` 未冻结 |
+| API | `0.3.x` 新增模块仍可能微调；0.2 原有接口保持兼容 |
 | 测试覆盖 | 28 项集中在核心路径；`six.py`/`fourway.py`/`triad.py`/`six_fit.py` 未纳入测试 |
 | 置信区间 | 有 LOO 与置换检验，无 bootstrap CI |
 | 性能 | 物种 > 8 或 `max_factors=3` 明显变慢（纯 Python） |

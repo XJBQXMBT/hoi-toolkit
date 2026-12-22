@@ -274,6 +274,88 @@ def cmd_topo(args):
     for thr, b0, b1, b2 in persistence_sweep(edges, steps=8):
         print("  thr=%.4f  b0=%d b1=%d b2=%d" % (thr, b0, b1, b2))
 
+def cmd_primitive(args):
+    """高阶交互有向图 + 原始 GLMY 同调（论文 Dong–Zhong–Li）。"""
+    from .higher_order import HigherOrderDigraph
+    from .paper_examples import example_3_5, example_6_2_pair, example_7_2
+    from .primitive_glmy import (
+        DEFAULT_PRIME, format_barcode, primitive_homology, relative_homology, skeleton_persistence,
+    )
+
+    prime = args.prime if args.prime is not None else DEFAULT_PRIME
+    demo = None
+    pair = None
+    if args.graph:
+        with open(args.graph, encoding="utf-8-sig") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            G = HigherOrderDigraph(vertices=data.get("vertices", []),
+                                   interactions=data.get("interactions", []))
+        else:
+            G = HigherOrderDigraph(interactions=data)
+    else:
+        demo = args.demo
+        if demo == "3.5":
+            G = example_3_5()
+        elif demo == "6.2":
+            G, G0 = example_6_2_pair()
+            pair = (G, G0)
+        elif demo == "7.2":
+            G = example_7_2()
+        else:  # pragma: no cover
+            raise SystemExit("未知 demo: %r" % (demo,))
+
+    flat = G.flatten()
+    print("高阶交互有向图: 阶=%d | 基础顶点=%d | 交互=%d | 展平顶点=%d | 展平边=%d" % (
+        G.order, len(G.vertices), len(G.interactions), len(flat.vertices), len(flat.edges)))
+    payload = {"order": G.order, "n_vertices": len(G.vertices),
+               "n_interactions": len(G.interactions), "prime": prime}
+
+    def fmt(b):
+        return " ".join("β%d=%d" % (k, b[k]) for k in sorted(b))
+
+    if pair is not None:
+        res = relative_homology(pair[0], pair[1], max_degree=args.max_degree,
+                                prime=prime, max_paths=args.max_paths)
+        print("相对同调 H_n(G, G0):", fmt(res.betti), "| 商链维数:", res.omega_dims)
+        payload["relative_betti"] = {str(k): v for k, v in res.betti.items()}
+        payload["relative_omega_dims"] = {str(k): v for k, v in res.omega_dims.items()}
+    else:
+        res = primitive_homology(G, max_degree=args.max_degree, prime=prime,
+                                 max_paths=args.max_paths, with_generators=args.generators)
+        print("原始 GLMY 同调 H_n(G):", fmt(res.betti))
+        print("Ω 维数:", res.omega_dims, "| 允许路径数:", res.path_counts)
+        payload["betti"] = {str(k): v for k, v in res.betti.items()}
+        payload["omega_dims"] = {str(k): v for k, v in res.omega_dims.items()}
+        payload["path_counts"] = {str(k): v for k, v in res.path_counts.items()}
+        if args.generators and res.generators:
+            for n in sorted(res.generators):
+                for i, ch in enumerate(res.generators[n]):
+                    terms = " + ".join(
+                        ("%s·%s" % (c, list(p)) if c != 1 else str(list(p)))
+                        for p, c in ch.items())
+                    print("  H%d 生成元 %d: %s" % (n, i + 1, terms))
+            payload["generators"] = res.to_dict()["generators"]
+
+    if args.barcode_degree is not None:
+        bar_degs = [args.barcode_degree]
+    elif demo == "7.2":
+        bar_degs = [0, 1]
+    else:
+        bar_degs = []
+    if bar_degs:
+        payload["barcodes"] = {}
+        for d in bar_degs:
+            bars = skeleton_persistence(G, degree=d, prime=prime, max_paths=args.max_paths)
+            print("骨架过滤持续条形码 (k=%d): %s" % (d, format_barcode(bars)))
+            payload["barcodes"][str(d)] = bars
+
+    if args.json_path:
+        with open(args.json_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        print("已写出:", args.json_path)
+
+
 def main():
     p = argparse.ArgumentParser(prog="hoi_toolkit", description="HOI 超网络工具包")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -329,6 +411,17 @@ def main():
     r.add_argument("--lam", type=float, default=1.0)
     r.add_argument("--max-factors", type=int, default=2, dest="max_factors")
     r.set_defaults(func=cmd_run)
+
+    pr = sub.add_parser("primitive", help="高阶交互有向图 + 原始 GLMY 同调（论文 Dong-Zhong-Li）")
+    pr.add_argument("--graph", default=None, help="JSON：{vertices:[...], interactions:[...]} 或交互列表")
+    pr.add_argument("--demo", choices=["3.5", "6.2", "7.2"], default="3.5")
+    pr.add_argument("--max-degree", type=int, default=3, dest="max_degree")
+    pr.add_argument("--prime", type=int, default=None)
+    pr.add_argument("--max-paths", type=int, default=200000, dest="max_paths")
+    pr.add_argument("--generators", action="store_true")
+    pr.add_argument("--barcode-degree", type=int, default=None, dest="barcode_degree")
+    pr.add_argument("--json", dest="json_path", default=None)
+    pr.set_defaults(func=cmd_primitive)
 
     args = p.parse_args()
     args.func(args)
