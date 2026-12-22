@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""高阶交互有向图的原始 GLMY 同调计算（稀疏精确实现）。
+"""高阶交互有向图的原始 GLMY 同调计算（稀疏精确实现，支持 F_p 与 Q）。
 
 实现论文 *Primitive GLMY Homology of Higher-Order Interaction Digraphs*
 （Jinke Dong, Linan Zhong, Jingyan Li）：
 
 * 原始（非正则）路径链复形：保留全部允许路径；``Ω_n = {u ∈ A_n | ∂u ∈ A_{n-1}}``；
-* ``H_n = ker ∂_n / im ∂_{n+1}``，系数取素域 ``F_p``；
+* ``H_n = ker ∂_n / im ∂_{n+1}``，系数可取素域 ``F_p``（默认，快）或有理数域 ``Q``
+  （精确特征 0，用于核对挠元影响；小/中等规模适用）；
 * 由高阶交互有向图 ``G`` 出发：``H_n(G) := H_n(D(G))``，其中 ``D(G)`` 为关联展平有向图；
 * 相对同调 ``H_n(G, G0)``（``G0`` 为子高阶交互有向图）；
 * 骨架过滤的交互阶持续同调条形码与秩不变量（定义 7.1、例 7.2）。
@@ -14,10 +15,8 @@
 --------
 1. **``Ω_n`` 是线性核，不是逐条路径筛选**：``Ω_n = {u ∈ A_n | ∂u ∈ A_{n-1}}``。
    将每个允许 n-路径的非法面（不属于 ``A_{n-1}`` 的 (n-1)-面）写成稀疏列向量
-   ``F_n``，则 ``Ω_n = ker F_n``。若干路径的非法面可以相互抵消，必须按线性代数求核；
-   本实现用 :func:`sparse_field.kernel_of_columns` 直接在稀疏列上求核。
-2. **稀疏精确线性代数**：路径边界矩阵通常非常稀疏（每个 n-路径只有 ≤ n+1 个面，
-   其中绝大多数面是允许的）。所有秩、核、坐标求解均在 ``F_p`` 上以稀疏字典完成，
+   ``F_n``，则 ``Ω_n = ker F_n``。若干路径的非法面可以相互抵消，必须按线性代数求核。
+2. **稀疏精确线性代数**：所有秩、核、坐标求解均在域上以稀疏字典完成，
    避免稠密 RREF 在中等规模图上 O(n^3) 的爆炸。
 3. **同调与生成元**：设 ``∂_n: Ω_n → A_{n-1}`` 的稀疏边界列为 ``A_n``，则
    ``dim Ω_n - rank A_n - rank A_{n+1}`` 即 Betti 数；核 ``ker A_n`` 给出闭链空间，
@@ -28,23 +27,25 @@
    （与论文定义 6.1 的商链复形结果一致，测试中与直接商复形对照验证）。
 5. **骨架持续同调**：每一层取固定展平图内的 ``D^(p)(G)``，通过
    ``R(i,j) = rank(H_k(D^i) → H_k(D^j))`` 秩不变量分解出区间条形码。
-   注意必须用 :meth:`HigherOrderDigraph.filtration_flat`，不能在子骨架里重新展平，
-   否则低阶层会出现“本应作为孤立交互顶点出生”的缺失（例 7.2 的 ``[1,2]×2``）。
+   必须用 :meth:`HigherOrderDigraph.filtration_flat`，不能用 ``skeleton(p).flatten()``。
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
+from dataclasses import dataclass, field as dc_field
+from fractions import Fraction
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
-from .higher_order import FlatDigraph, HigherOrderDigraph, interaction_order, validate_digraph_map
+from .higher_order import FlatDigraph, HigherOrderDigraph, validate_digraph_map
 from .sparse_field import (
+    RATIONAL,
     CoordinateSolver,
+    Field,
     SparseEchelon,
     SparseVector,
+    as_field,
     clean_vector,
     kernel_of_columns,
     sparse_rank,
-    validate_prime,
 )
 
 __all__ = [
@@ -61,6 +62,7 @@ __all__ = [
     "induced_chain_map",
     "induced_homology_map",
     "mayer_vietoris_conditions",
+    "induced_homology_rank",
     "boundary_chain",
     "chain_to_vector",
     "vector_to_chain",
@@ -77,24 +79,75 @@ class ComputationLimitError(RuntimeError):
 
 
 # ===========================================================================
+# 域选择与 JSON 辅助
+# ===========================================================================
+
+def _resolve_field(prime: Any, field: Any = "Fp") -> Field:
+    """把 ``(prime, field)`` 规范成 :class:`Field`。
+
+    ``field="Fp"``（默认）使用素数 ``prime``；``field="Q"`` 使用有理数域，
+    此时不得同时给出非默认的 ``prime``（也不能传具体域对象以外的其它域）。
+    """
+    if isinstance(field, Field):
+        return field
+    key = str(field).strip().lower()
+    if key in ("q", "qq", "rational", "char0", "特征0"):
+        if prime not in (DEFAULT_PRIME, None):
+            raise ValueError("field='Q' 时不要同时指定 prime=%r" % (prime,))
+        return RATIONAL
+    if key in ("fp", "f_p", "finite", "prime", "mod"):
+        if isinstance(prime, str) and prime.strip().upper() in ("Q", "QQ"):
+            return RATIONAL
+        if prime is None:
+            raise ValueError("field='Fp' 时需要素数 prime")
+        return as_field(prime)
+    raise ValueError("未知 field=%r；支持 'Fp' 与 'Q'" % (field,))
+
+
+def _field_label(F: Field) -> str:
+    return "Q" if F.characteristic == 0 else "Fp"
+
+
+def _norm_scalar(x: Any) -> Any:
+    """把 JSON 编码后的标量恢复成 Python int / Fraction（用于 Q 的 I/O）。"""
+    if isinstance(x, int):
+        return x
+    if isinstance(x, str):
+        return Fraction(x)
+    return x
+
+
+def _json_scalar(x: Any) -> Any:
+    """把域元素转成 JSON 可序列化标量；F_p 保持 int，Q 输出精确字符串/整数。"""
+    if isinstance(x, Fraction):
+        return int(x.numerator) if x.denominator == 1 else str(x)
+    if isinstance(x, int):
+        return x
+    return str(x)
+
+
+# ===========================================================================
 # 链与边界（路径元组 <-> 稀疏向量）
 # ===========================================================================
 
-def boundary_chain(chain: Mapping[Tuple[Any, ...], int], p: int) -> Dict[Tuple[Any, ...], int]:
+def boundary_chain(chain: Mapping[Tuple[Any, ...], Any], p: Any) -> Dict[Tuple[Any, ...], Any]:
     """对链（basis 路径 -> 系数）施加全路径模上的边界算子 ∂。
 
     0-路径（单顶点）的边界定义为 0；正阶路径按交替符号删去每个顶点：
     ``∂ E_{A0...An} = Σ_{q=0}^n (-1)^q E_{A0...Âq...An}``。
     本函数不丢弃任何面（非法面也会保留，交由 ``Ω_n`` 的核条件判定）。
+    ``p`` 可以是素数 int 或域对象/``"Q"``。
     """
-    acc: Dict[Tuple[Any, ...], int] = {}
+    F = as_field(p)
+    acc: Dict[Tuple[Any, ...], Any] = {}
     for path, coef in chain.items():
-        coef = int(coef) % p
-        if not coef or len(path) <= 1:
+        c = F.norm(coef)
+        if not c or len(path) <= 1:
             continue
         for q in range(len(path)):
             face = path[:q] + path[q + 1:]
-            val = (acc.get(face, 0) + (coef if q % 2 == 0 else -coef)) % p
+            term = c if q % 2 == 0 else F.neg(c)
+            val = F.add(acc.get(face, 0), term)
             if val:
                 acc[face] = val
             else:
@@ -102,36 +155,42 @@ def boundary_chain(chain: Mapping[Tuple[Any, ...], int], p: int) -> Dict[Tuple[A
     return acc
 
 
-def chain_to_vector(chain: Mapping[Tuple[Any, ...], int], index: Mapping[Tuple[Any, ...], int], p: int) -> List[int]:
+def chain_to_vector(chain: Mapping[Tuple[Any, ...], Any], index: Mapping[Tuple[Any, ...], int], p: Any) -> List[Any]:
     """把路径链转成稠密坐标向量（按 index 的路径顺序）。主要供兼容用途。"""
-    vec = [0] * len(index)
+    F = as_field(p)
+    vec: List[Any] = [0] * len(index)
     for path, coef in chain.items():
         if path not in index:
             raise KeyError("路径 %r 不在目标路径基中" % (path,))
-        vec[index[path]] = (vec[index[path]] + int(coef)) % p
+        j = index[path]
+        vec[j] = F.add(vec[j], F.norm(coef))
     return vec
 
 
-def vector_to_chain(vec: Sequence[int], paths: Sequence[Tuple[Any, ...]]) -> Dict[Tuple[Any, ...], int]:
+def vector_to_chain(vec: Sequence[Any], paths: Sequence[Tuple[Any, ...]]) -> Dict[Tuple[Any, ...], Any]:
     """把稠密/稀疏坐标向量转成路径链。"""
-    out: Dict[Tuple[Any, ...], int] = {}
+    out: Dict[Tuple[Any, ...], Any] = {}
     for j, c in enumerate(vec):
         if c:
-            out[paths[j]] = int(c)
+            out[paths[j]] = c
     return out
 
 
-def _index_vector_to_chain(vec: Mapping[int, int], paths: Sequence[Tuple[Any, ...]]) -> Dict[Tuple[Any, ...], int]:
-    return {paths[j]: int(c) for j, c in vec.items() if c}
+def _index_vector_to_chain(vec: Mapping[int, Any], paths: Sequence[Tuple[Any, ...]]) -> Dict[Tuple[Any, ...], Any]:
+    return {paths[j]: c for j, c in vec.items() if c}
 
 
-def _chain_to_index_vector(chain: Mapping[Tuple[Any, ...], int], index: Mapping[Tuple[Any, ...], int], p: int) -> SparseVector:
+def _chain_to_index_vector(chain: Mapping[Tuple[Any, ...], Any], index: Mapping[Tuple[Any, ...], int], p: Any) -> SparseVector:
+    F = as_field(p)
     out: SparseVector = {}
     for path, coef in chain.items():
         j = index.get(path)
         if j is None:
             raise KeyError("路径 %r 不在目标路径基中" % (path,))
-        nv = (out.get(j, 0) + int(coef)) % p
+        c = F.norm(coef)
+        if not c:
+            continue
+        nv = F.add(out.get(j, 0), c)
         if nv:
             out[j] = nv
         else:
@@ -139,10 +198,10 @@ def _chain_to_index_vector(chain: Mapping[Tuple[Any, ...], int], index: Mapping[
     return out
 
 
-def _pad_dense_coords(coords: Mapping[int, int], size: int) -> List[int]:
-    vec = [0] * size
+def _pad_dense_coords(coords: Mapping[int, Any], size: int) -> List[Any]:
+    vec: List[Any] = [0] * size
     for i, c in coords.items():
-        vec[i] = int(c)
+        vec[i] = c
     return vec
 
 
@@ -160,7 +219,7 @@ class _DenseBoundaryView:
     def __init__(self, complex: "PrimitivePathComplex") -> None:
         self._cx = complex
 
-    def __getitem__(self, n: int) -> List[List[int]]:
+    def __getitem__(self, n: int) -> List[List[Any]]:
         if n < 1 or n > self._cx.chain_top:
             raise KeyError(n)
         return self._cx.dense_boundary_matrix(n)
@@ -193,9 +252,11 @@ class PrimitivePathComplex:
     max_degree : int
         同调最高次数；构造到 ``chain_top = max_degree + 1`` 以计算 ``im ∂_{max_degree+1}``。
     prime : int
-        素域特征（必须是素数；构造时校验）。
+        素域特征（``field="Fp"`` 时必须为 [2, 2^64) 内的素数）。
     max_paths : int
         任一维允许路径数量上限；超出抛 :class:`ComputationLimitError`。
+    field : "Fp" | "Q"
+        系数域。默认 ``"Fp"``；``"Q"`` 为有理数域精确计算（此时 ``prime`` 必须留默认）。
     """
 
     def __init__(
@@ -205,6 +266,7 @@ class PrimitivePathComplex:
         *,
         prime: int = DEFAULT_PRIME,
         max_paths: int = DEFAULT_MAX_PATHS,
+        field: str = "Fp",
     ) -> None:
         if isinstance(max_degree, bool) or not isinstance(max_degree, int) or max_degree < 0:
             raise ValueError("max_degree 必须是非负整数")
@@ -216,24 +278,24 @@ class PrimitivePathComplex:
             self.flat = digraph
         else:
             raise TypeError("需要 FlatDigraph 或 HigherOrderDigraph")
-        self.prime = validate_prime(prime)
+        self.F = _resolve_field(prime, field)
+        self.field_name = _field_label(self.F)
+        self.prime = None if self.F.characteristic == 0 else self.F.characteristic
         self.max_degree = int(max_degree)
         self.chain_top = self.max_degree + 1
         self.max_paths = int(max_paths)
 
         self.paths: Dict[int, List[Tuple[Any, ...]]] = {}
         self.path_index: Dict[int, Dict[Tuple[Any, ...], int]] = {}
-        self.omega: Dict[int, List[Dict[Tuple[Any, ...], int]]] = {}
-        # θ_n 的稀疏列，列 j = ∂(Ω_n 的第 j 个基链)，向量坐标在 paths[n-1] 下标中
+        self.omega: Dict[int, List[Dict[Tuple[Any, ...], Any]]] = {}
         self._boundary_cols: Dict[int, List[SparseVector]] = {}
-        # ∂_n 的秩（n>=1）；∂_0 = 0
         self._boundary_rank: Dict[int, int] = {0: 0}
         self._solver_cache: Dict[int, CoordinateSolver] = {}
         self._cycles_coord_cache: Dict[int, List[SparseVector]] = {}
         self._cycles_ambient_cache: Dict[int, List[SparseVector]] = {}
-        self._cycles_paths_cache: Dict[int, List[Dict[Tuple[Any, ...], int]]] = {}
+        self._cycles_paths_cache: Dict[int, List[Dict[Tuple[Any, ...], Any]]] = {}
         self._boundary_basis_cache: Dict[int, List[SparseVector]] = {}
-        self._generators_cache: Dict[int, List[Dict[Tuple[Any, ...], int]]] = {}
+        self._generators_cache: Dict[int, List[Dict[Tuple[Any, ...], Any]]] = {}
         self._betti_cache: Optional[Dict[int, int]] = None
 
         self._build_allowed_paths()
@@ -272,7 +334,7 @@ class PrimitivePathComplex:
     # ------------------------------------------------------------------ Ω_n
     def _build_omega(self) -> None:
         """Ω_n = ker F_n，F_n 把每个允许 n-路径映到其非法 (n-1)-面。"""
-        p = self.prime
+        F = self.F
         self.omega[0] = [{(v,): 1} for v in self.flat.vertices]
         for n in range(1, self.chain_top + 1):
             cols = self.paths[n]
@@ -292,45 +354,45 @@ class PrimitivePathComplex:
                             rid = len(forbidden)
                             forbidden[face] = rid
                         coef = 1 if q % 2 == 0 else -1
-                        nv = (vec.get(rid, 0) + coef) % p
+                        term = F.norm(coef)
+                        nv = F.add(vec.get(rid, 0), term)
                         if nv:
                             vec[rid] = nv
                         else:
                             vec.pop(rid, None)
                 columns.append(vec)
             if not forbidden:
-                # 所有面都允许：Ω_n = A_n，基就是单条路径
                 self.omega[n] = [{path: 1} for path in cols]
                 continue
-            relations = kernel_of_columns(columns, p)
-            basis: List[Dict[Tuple[Any, ...], int]] = []
+            relations = kernel_of_columns(columns, F)
+            basis: List[Dict[Tuple[Any, ...], Any]] = []
             for rel in relations:
-                chain = {cols[j]: int(c) for j, c in rel.items() if c}
+                chain = {cols[j]: c for j, c in rel.items() if c}
                 if chain:
                     basis.append(chain)
             self.omega[n] = basis
 
     # ------------------------------------------------------------------ 边界
     def _build_boundaries(self) -> None:
-        p = self.prime
+        F = self.F
         for n in range(1, self.chain_top + 1):
             idx = self.path_index[n - 1]
             cols: List[SparseVector] = []
             for chain in self.omega[n]:
-                w = boundary_chain(chain, p)
+                w = boundary_chain(chain, F)
                 vec: SparseVector = {}
                 for path, coef in w.items():
                     j = idx.get(path)
                     if j is None:
                         raise RuntimeError("内部错误：Ω_%d 基元素的边界出现不允许路径 %r" % (n, path))
-                    nv = (vec.get(j, 0) + coef) % p
+                    nv = F.add(vec.get(j, 0), coef)
                     if nv:
                         vec[j] = nv
                     else:
                         vec.pop(j, None)
                 cols.append(vec)
             self._boundary_cols[n] = cols
-            echelon = SparseEchelon(p)
+            echelon = SparseEchelon(F)
             for col in cols:
                 echelon.add(col)
             self._boundary_rank[n] = echelon.rank
@@ -350,18 +412,16 @@ class PrimitivePathComplex:
         return [dict(col) for col in self._boundary_cols.get(n, ())]
 
     def coordinate_solver(self, n: int) -> CoordinateSolver:
-        """把 Ω_n 的基链转成 ``paths[n]`` 坐标后构造的坐标求解器。"""
         if n not in self._solver_cache:
             idx = self.path_index[n]
-            basis_vecs = [_chain_to_index_vector(ch, idx, self.prime) for ch in self.omega[n]]
-            self._solver_cache[n] = CoordinateSolver(basis_vecs, self.prime)
+            basis_vecs = [_chain_to_index_vector(ch, idx, self.F) for ch in self.omega[n]]
+            self._solver_cache[n] = CoordinateSolver(basis_vecs, self.F)
         return self._solver_cache[n]
 
-    def solve_in_omega(self, n: int, ambient_vector: Mapping[int, int]) -> SparseVector:
-        """把环境路径空间（``paths[n]`` 下标坐标）中的向量解成 Ω_n 基坐标。"""
+    def solve_in_omega(self, n: int, ambient_vector: Mapping[int, Any]) -> SparseVector:
         return self.coordinate_solver(n).solve(ambient_vector)
 
-    def dense_boundary_matrix(self, n: int) -> List[List[int]]:
+    def dense_boundary_matrix(self, n: int) -> List[List[Any]]:
         """返回旧接口意义的稠密坐标边界矩阵（dim Ω_{n-1} × dim Ω_n）。"""
         if n < 1 or n > self.chain_top:
             return []
@@ -376,17 +436,15 @@ class PrimitivePathComplex:
                 continue
             coords = solver.solve(col_vec)
             for i, val in coords.items():
-                rows[i][j] = val % self.prime
+                rows[i][j] = val
         return rows
 
     # ------------------------------------------------------------------ 闭链 / 边界像
-    def _cycles_coords(self, n: int) -> List[List[int]]:
-        """兼容旧内部接口：返回闭链空间的坐标向量（稠密列表）。"""
+    def _cycles_coords(self, n: int) -> List[List[Any]]:
         d = self.dim_omega(n)
         return [_pad_dense_coords(c, d) for c in self.cycle_coordinates(n)]
 
     def cycle_coordinates(self, n: int) -> List[SparseVector]:
-        """``ker ∂_n`` 在 Ω_n 基坐标下的一组基（稀疏）。"""
         if n in self._cycles_coord_cache:
             return self._cycles_coord_cache[n]
         dim = self.dim_omega(n)
@@ -395,15 +453,14 @@ class PrimitivePathComplex:
         elif n == 0:
             result = [{j: 1} for j in range(dim)]
         else:
-            result = kernel_of_columns(self._boundary_cols.get(n, []), self.prime)
+            result = kernel_of_columns(self._boundary_cols.get(n, []), self.F)
         self._cycles_coord_cache[n] = result
         return result
 
     def cycle_basis(self, n: int) -> List[SparseVector]:
-        """闭链空间 ``Z_n`` 的一组基，表示为 ``paths[n]`` 下标坐标的稀疏向量。"""
         if n in self._cycles_ambient_cache:
             return self._cycles_ambient_cache[n]
-        p = self.prime
+        F = self.F
         idx_map = self.path_index.get(n, {})
         out: List[SparseVector] = []
         for coords in self.cycle_coordinates(n):
@@ -411,7 +468,8 @@ class PrimitivePathComplex:
             for j, c in coords.items():
                 for path, bc in self.omega[n][j].items():
                     k = idx_map[path]
-                    nv = (vec.get(k, 0) + int(c) * int(bc)) % p
+                    term = F.mul(c, bc)
+                    nv = F.add(vec.get(k, 0), term)
                     if nv:
                         vec[k] = nv
                     else:
@@ -421,8 +479,7 @@ class PrimitivePathComplex:
         self._cycles_ambient_cache[n] = out
         return out
 
-    def cycle_basis_paths(self, n: int) -> List[Dict[Tuple[Any, ...], int]]:
-        """闭链空间 ``Z_n`` 的基，表示为路径元组链（用于跨层/跨图嵌入）。"""
+    def cycle_basis_paths(self, n: int) -> List[Dict[Tuple[Any, ...], Any]]:
         if n in self._cycles_paths_cache:
             return self._cycles_paths_cache[n]
         paths = self.paths[n]
@@ -431,10 +488,9 @@ class PrimitivePathComplex:
         return out
 
     def boundary_image_basis(self, n: int) -> List[SparseVector]:
-        """``im ∂_{n+1} ⊂ A_n`` 的一组线性无关生成元（``paths[n]`` 下标坐标）。"""
         if n in self._boundary_basis_cache:
             return self._boundary_basis_cache[n]
-        echelon = SparseEchelon(self.prime)
+        echelon = SparseEchelon(self.F)
         kept: List[SparseVector] = []
         for col in self._boundary_cols.get(n + 1, ()):
             if col and echelon.add(col):
@@ -442,14 +498,12 @@ class PrimitivePathComplex:
         self._boundary_basis_cache[n] = kept
         return kept
 
-    def homology_generators_chains(self, n: int) -> List[Dict[Tuple[Any, ...], int]]:
-        """``H_n`` 的一组代表闭链（路径元组 -> 系数）；按确定顺序选择。"""
+    def homology_generators_chains(self, n: int) -> List[Dict[Tuple[Any, ...], Any]]:
         if n in self._generators_cache:
             return self._generators_cache[n]
-        echelon = SparseEchelon(self.prime)
+        echelon = SparseEchelon(self.F)
         for col in self.boundary_image_basis(n):
             echelon.add(col)
-        base_rank = echelon.rank
         chosen: List[SparseVector] = []
         for cyc in self.cycle_basis(n):
             if echelon.add(cyc):
@@ -465,8 +519,7 @@ class PrimitivePathComplex:
         self._generators_cache[n] = chains
         return chains
 
-    def generators(self, n: int) -> List[Dict[Tuple[Any, ...], int]]:
-        """返回 ``H_n`` 的一组代表闭链；次数越界抛 ``ValueError``。"""
+    def generators(self, n: int) -> List[Dict[Tuple[Any, ...], Any]]:
         if n < 0 or n > self.max_degree:
             raise ValueError("n 超出计算次数范围 0..%d" % self.max_degree)
         return [dict(ch) for ch in self.homology_generators_chains(n)]
@@ -475,13 +528,12 @@ class PrimitivePathComplex:
         if self._betti_cache is not None:
             return dict(self._betti_cache)
         out: Dict[int, int] = {}
-        p = self.prime
         for n in range(self.max_degree + 1):
             dim = self.dim_omega(n)
             r_n = self.rank_D(n)
             r_next = self.rank_D(n + 1)
             b = dim - r_n - r_next
-            if b < 0:  # 理论上不可能；若出现说明内核不一致
+            if b < 0:
                 raise RuntimeError("内部一致性错误：β_%d = %d < 0" % (n, b))
             out[n] = int(b)
         self._betti_cache = out
@@ -489,7 +541,7 @@ class PrimitivePathComplex:
 
     def homology(self, with_generators: bool = False) -> "HomologyResult":
         betti = self.betti()
-        gens: Dict[int, List[Dict[Tuple[Any, ...], int]]] = {}
+        gens: Dict[int, List[Dict[Tuple[Any, ...], Any]]] = {}
         if with_generators:
             for n in range(self.max_degree + 1):
                 gens[n] = self.generators(n)
@@ -500,22 +552,23 @@ class PrimitivePathComplex:
             max_degree=self.max_degree,
             omega_dims={n: self.dim_omega(n) for n in range(self.max_degree + 1)},
             path_counts={n: len(self.paths[n]) for n in range(self.max_degree + 1)},
+            field=self.field_name,
         )
 
     def check_boundary_squared(self) -> bool:
         """验证 ∂ 把 Ω_n 映入 Ω_{n-1} 且 ∂_{n-1} ∂_n = 0；失败抛 AssertionError。"""
-        p = self.prime
+        F = self.F
         for n in range(1, self.chain_top + 1):
             solver = self.coordinate_solver(n - 1)
             idx = self.path_index[n - 1]
             for chain in self.omega[n]:
-                w = boundary_chain(chain, p)
+                w = boundary_chain(chain, F)
                 vec: SparseVector = {}
                 for path, coef in w.items():
                     j = idx.get(path)
                     if j is None:
                         raise AssertionError("∂(Ω_%d) 出现不允许路径 %r" % (n, path))
-                    nv = (vec.get(j, 0) + coef) % p
+                    nv = F.add(vec.get(j, 0), coef)
                     if nv:
                         vec[j] = nv
                     else:
@@ -524,7 +577,7 @@ class PrimitivePathComplex:
                     solver.solve(vec)
                 except ValueError as exc:
                     raise AssertionError("∂(Ω_%d) 不落在 Ω_%d 中" % (n, n - 1)) from exc
-                if boundary_chain(w, p):
+                if boundary_chain(w, F):
                     raise AssertionError("∂² != 0 at degree %d" % n)
         return True
 
@@ -541,18 +594,20 @@ class HomologyResult:
     generators : {次数: [闭链, ...]}，每条闭链为 {路径元组: 系数}（仅 with_generators=True 填充）
     """
 
-    betti: Dict[int, int] = field(default_factory=dict)
-    generators: Dict[int, List[Dict[Tuple[Any, ...], int]]] = field(default_factory=dict)
-    prime: int = DEFAULT_PRIME
+    betti: Dict[int, int] = dc_field(default_factory=dict)
+    generators: Dict[int, List[Dict[Tuple[Any, ...], Any]]] = dc_field(default_factory=dict)
+    prime: Optional[int] = DEFAULT_PRIME
     max_degree: int = 0
-    omega_dims: Dict[int, int] = field(default_factory=dict)
-    path_counts: Dict[int, int] = field(default_factory=dict)
+    omega_dims: Dict[int, int] = dc_field(default_factory=dict)
+    path_counts: Dict[int, int] = dc_field(default_factory=dict)
+    field: str = "Fp"
 
     def to_dict(self) -> Dict[str, Any]:
-        def enc_chain(chain: Mapping[Tuple[Any, ...], int]):
-            return [{"path": list(path), "coef": int(coef)} for path, coef in chain.items()]
+        def enc_chain(chain: Mapping[Tuple[Any, ...], Any]):
+            return [{"path": list(path), "coef": _json_scalar(coef)} for path, coef in chain.items()]
 
         return {
+            "field": self.field,
             "prime": self.prime,
             "max_degree": self.max_degree,
             "betti": {str(k): int(v) for k, v in self.betti.items()},
@@ -572,47 +627,34 @@ def primitive_homology(
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
     with_generators: bool = False,
+    field: str = "Fp",
 ) -> HomologyResult:
-    """计算高阶交互有向图（或展平有向图）的原始 GLMY 同调。"""
-    cx = PrimitivePathComplex(digraph, max_degree=max_degree, prime=prime, max_paths=max_paths)
+    """计算高阶交互有向图（或展平有向图）的原始 GLMY 同调。
+
+    ``field="Fp"``（默认）在素域计算；``field="Q"`` 在有理数域做精确特征 0 计算
+    （较慢，建议用于小/中等规模及核对小素数的挠元差异）。
+    """
+    cx = PrimitivePathComplex(
+        digraph, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
     return cx.homology(with_generators=with_generators)
 
 
 # ===========================================================================
-# 相对同调（利用对的长正合列计算，与定义 6.1 的商复形一致）
+# 相对同调（对的长正合列，与定义 6.1 的商复形一致）
 # ===========================================================================
 
-def _embed_index_vector(
-    vec: Mapping[int, int],
-    src_paths: Sequence[Tuple[Any, ...]],
-    dst_index: Mapping[Tuple[Any, ...], int],
-    p: int,
-) -> SparseVector:
-    out: SparseVector = {}
-    for j, c in vec.items():
-        path = src_paths[j]
-        k = dst_index.get(path)
-        if k is None:
-            raise ValueError("子对象路径 %r 不在环境图的允许路径中" % (path,))
-        nv = (out.get(k, 0) + int(c)) % p
-        if nv:
-            out[k] = nv
-        else:
-            out.pop(k, None)
-    return out
-
-
 def _embed_path_chain(
-    chain: Mapping[Tuple[Any, ...], int],
+    chain: Mapping[Tuple[Any, ...], Any],
     dst_index: Mapping[Tuple[Any, ...], int],
-    p: int,
+    p: Any,
 ) -> SparseVector:
+    F = as_field(p)
     out: SparseVector = {}
     for path, coef in chain.items():
         k = dst_index.get(path)
         if k is None:
             raise ValueError("路径 %r 不在目标图允许路径中" % (path,))
-        nv = (out.get(k, 0) + int(coef)) % p
+        nv = F.add(out.get(k, 0), F.norm(coef))
         if nv:
             out[k] = nv
         else:
@@ -622,14 +664,14 @@ def _embed_path_chain(
 
 def induced_homology_rank(small: PrimitivePathComplex, big: PrimitivePathComplex, degree: int) -> int:
     """计算包含映射诱导的 ``rank(H_degree(small) → H_degree(big))``。"""
-    p = big.prime
-    echelon = SparseEchelon(p)
+    F = big.F
+    echelon = SparseEchelon(F)
     for vec in big.boundary_image_basis(degree):
         echelon.add(vec)
     rank_b = echelon.rank
     dst_index = big.path_index[degree]
     for chain in small.cycle_basis_paths(degree):
-        vec = _embed_path_chain(chain, dst_index, p)
+        vec = _embed_path_chain(chain, dst_index, F)
         echelon.add(vec)
     return echelon.rank - rank_b
 
@@ -641,20 +683,17 @@ def relative_homology(
     *,
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
+    field: str = "Fp",
 ) -> HomologyResult:
-    """计算相对同调 ``H_n(G, G0)``（定义 6.1），``G0`` 必须为 ``G`` 的子高阶交互有向图。
-
-    实现说明：使用对的长正合列（命题 6.3）计算 Betti 数：
-    ``β_n(G,G0) = β_n(G) + β_{n-1}(G0) - r_n - r_{n-1}``，
-    其中 ``r_n = rank(H_n(G0) → H_n(G))``。与直接构造商复形 ``Ω_n(G)/Ω_n(G0)``
-    的结果一致（见测试中的独立对照）。
-    """
+    """计算相对同调 ``H_n(G, G0)``（定义 6.1），``G0`` 必须为 ``G`` 的子高阶交互有向图。"""
     if not isinstance(G, HigherOrderDigraph) or not isinstance(G0, HigherOrderDigraph):
         raise TypeError("G 与 G0 必须是 HigherOrderDigraph")
     if not G0.is_subobject_of(G):
         raise ValueError("G0 必须是 G 的子高阶交互有向图")
-    big = PrimitivePathComplex(G, max_degree=max_degree, prime=prime, max_paths=max_paths)
-    small = PrimitivePathComplex(G0, max_degree=max_degree, prime=prime, max_paths=max_paths)
+    big = PrimitivePathComplex(
+        G, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
+    small = PrimitivePathComplex(
+        G0, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
     b_big = big.betti()
     b_small = small.betti()
     r: Dict[int, int] = {}
@@ -677,6 +716,7 @@ def relative_homology(
         max_degree=max_degree,
         omega_dims=qdims,
         path_counts={n: len(big.paths[n]) for n in range(max_degree + 1)},
+        field=big.field_name,
     )
 
 
@@ -692,27 +732,30 @@ class InducedHomologyMap:
     """
 
     degree: int
-    matrix: List[List[int]]
+    matrix: List[List[Any]]
     domain_betti: int
     codomain_betti: int
-    prime: int = DEFAULT_PRIME
+    prime: Optional[int] = DEFAULT_PRIME
+    field: str = "Fp"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "degree": self.degree,
-            "matrix": [[int(x) for x in row] for row in self.matrix],
+            "field": self.field,
+            "prime": self.prime,
+            "matrix": [[_json_scalar(x) for x in row] for row in self.matrix],
             "domain_betti": self.domain_betti,
             "codomain_betti": self.codomain_betti,
-            "prime": self.prime,
         }
 
 
 def _map_chain_under_strict_map(
-    chain: Mapping[Tuple[Any, ...], int],
+    chain: Mapping[Tuple[Any, ...], Any],
     f: Mapping[Any, Any],
     dst_index: Mapping[Tuple[Any, ...], int],
-    p: int,
+    p: Any,
 ) -> SparseVector:
+    F = as_field(p)
     out: SparseVector = {}
     for path, coef in chain.items():
         mapped = []
@@ -724,7 +767,7 @@ def _map_chain_under_strict_map(
         k = dst_index.get(mpath)
         if k is None:
             raise ValueError("严格同态的像路径 %r 不是目标图的允许路径" % (mpath,))
-        nv = (out.get(k, 0) + int(coef)) % p
+        nv = F.add(out.get(k, 0), F.norm(coef))
         if nv:
             out[k] = nv
         else:
@@ -737,23 +780,24 @@ def _induced_chain_from_complexes(
     ch: PrimitivePathComplex,
     f: Mapping[Any, Any],
     max_degree: int,
-    p: int,
-) -> Dict[int, List[List[int]]]:
-    maps: Dict[int, List[List[int]]] = {}
+    p: Any,
+) -> Dict[int, List[List[Any]]]:
+    F = as_field(p)
+    maps: Dict[int, List[List[Any]]] = {}
     for n in range(max_degree + 1):
         dH = ch.dim_omega(n)
         dG = cg.dim_omega(n)
-        mat = [[0] * dG for _ in range(dH)]
+        mat: List[List[Any]] = [[0] * dG for _ in range(dH)]
         if dH and dG:
             solver = ch.coordinate_solver(n)
             dst_index = ch.path_index[n]
             for j, chain in enumerate(cg.omega[n]):
-                vec = _map_chain_under_strict_map(chain, f, dst_index, p)
+                vec = _map_chain_under_strict_map(chain, f, dst_index, F)
                 if not vec:
                     continue
                 coords = solver.solve(vec)
                 for i, val in coords.items():
-                    mat[i][j] = val % p
+                    mat[i][j] = val
         maps[n] = mat
     return maps
 
@@ -766,15 +810,15 @@ def induced_chain_map(
     *,
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
-) -> Dict[int, List[List[int]]]:
-    """严格同态 f: G→H 诱导的链映射 ``f_#: Ω_n(G)→Ω_n(H)``（命题 5.2）。
-
-    返回 ``{n: 矩阵}``，矩阵形状为 ``dim Ω_n(H) × dim Ω_n(G)``，行/列分别为 Ω_n(H)/Ω_n(G) 的基坐标。
-    """
+    field: str = "Fp",
+) -> Dict[int, List[List[Any]]]:
+    """严格同态 f: G→H 诱导的链映射 ``f_#: Ω_n(G)→Ω_n(H)``（命题 5.2）。"""
     f = validate_digraph_map(G, H, mapping, strict=True)
-    cg = PrimitivePathComplex(G, max_degree=max_degree, prime=prime, max_paths=max_paths)
-    ch = PrimitivePathComplex(H, max_degree=max_degree, prime=prime, max_paths=max_paths)
-    return _induced_chain_from_complexes(cg, ch, f, max_degree, ch.prime)
+    cg = PrimitivePathComplex(
+        G, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
+    ch = PrimitivePathComplex(
+        H, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
+    return _induced_chain_from_complexes(cg, ch, f, max_degree, ch.F)
 
 
 def induced_homology_map(
@@ -785,38 +829,42 @@ def induced_homology_map(
     *,
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
+    field: str = "Fp",
 ) -> InducedHomologyMap:
     """严格同态 f 在原始 GLMY 同调群上诱导的映射 ``f_*: H_degree(G)→H_degree(H)``（命题 5.4）。"""
     if isinstance(degree, bool) or not isinstance(degree, int) or degree < 0:
         raise ValueError("degree 必须是非负整数")
     f = validate_digraph_map(G, H, mapping, strict=True)
-    cg = PrimitivePathComplex(G, max_degree=degree, prime=prime, max_paths=max_paths)
-    ch = PrimitivePathComplex(H, max_degree=degree, prime=prime, max_paths=max_paths)
-    p = ch.prime
+    cg = PrimitivePathComplex(
+        G, max_degree=degree, prime=prime, max_paths=max_paths, field=field)
+    ch = PrimitivePathComplex(
+        H, max_degree=degree, prime=prime, max_paths=max_paths, field=field)
+    F = ch.F
     domain_gens = cg.homology_generators_chains(degree)
     boundary_vecs = [dict(v) for v in ch.boundary_image_basis(degree)]
     codomain_gens_chains = ch.homology_generators_chains(degree)
     codomain_vecs = [
-        _chain_to_index_vector(chain, ch.path_index[degree], p) for chain in codomain_gens_chains
+        _chain_to_index_vector(chain, ch.path_index[degree], F) for chain in codomain_gens_chains
     ]
     beta_G = len(domain_gens)
     beta_H = len(codomain_vecs)
-    matrix = [[0] * beta_G for _ in range(beta_H)]
+    matrix: List[List[Any]] = [[0] * beta_G for _ in range(beta_H)]
     if beta_G:
-        solver = CoordinateSolver(boundary_vecs + codomain_vecs, p)
+        solver = CoordinateSolver(boundary_vecs + codomain_vecs, F)
         offset = len(boundary_vecs)
         dst_index = ch.path_index[degree]
         for j, chain in enumerate(domain_gens):
-            w = _map_chain_under_strict_map(chain, f, dst_index, p)
+            w = _map_chain_under_strict_map(chain, f, dst_index, F)
             coords = solver.solve(w)
             for i in range(beta_H):
-                matrix[i][j] = int(coords.get(offset + i, 0)) % p
+                matrix[i][j] = coords.get(offset + i, 0)
     return InducedHomologyMap(
         degree=degree,
         matrix=matrix,
         domain_betti=beta_G,
         codomain_betti=beta_H,
-        prime=p,
+        prime=ch.prime,
+        field=ch.field_name,
     )
 
 
@@ -831,22 +879,18 @@ def mayer_vietoris_conditions(
     *,
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
+    field: str = "Fp",
 ) -> Dict[str, Any]:
-    """核对 Mayer–Vietoris 引理 6.6 的两个条件（限次数 ``max_degree``）。
-
-    * 并/交：``G = G1 ∪ G2``，``G0 = G1 ∩ G2``（按项集合）；
-    * 条件 A：``G`` 中每条允许路径都完全落在 ``G1`` 或 ``G2`` 中；
-    * 条件 B：``d_p: Ω_p(G1) ⊕ Ω_p(G2) → Ω_p(G), (a,b) ↦ j1#(a) − j2#(b)`` 满射。
-
-    返回 ``{"holds", "path_containment", "surjective", "checked_through_degree", "path_details", "surj_details", "union", "intersection"}``。
-    满足条件时，定理 6.7 的 Mayer–Vietoris 长正合列成立。
-    """
+    """核对 Mayer–Vietoris 引理 6.6 的两个条件（限次数 ``max_degree``）。"""
     G = HigherOrderDigraph.from_terms(G1.terms | G2.terms, auto_close=False, validate=True)
     G0 = HigherOrderDigraph.from_terms(G1.terms & G2.terms, auto_close=False, validate=True)
-    p = validate_prime(prime)
-    cx = PrimitivePathComplex(G, max_degree=max_degree, prime=p, max_paths=max_paths)
-    c1 = PrimitivePathComplex(G1, max_degree=max_degree, prime=p, max_paths=max_paths)
-    c2 = PrimitivePathComplex(G2, max_degree=max_degree, prime=p, max_paths=max_paths)
+    cx = PrimitivePathComplex(
+        G, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
+    F = cx.F
+    c1 = PrimitivePathComplex(
+        G1, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
+    c2 = PrimitivePathComplex(
+        G2, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
     through = cx.chain_top
 
     flat1, flat2 = G1.flatten(), G2.flatten()
@@ -876,11 +920,11 @@ def mayer_vietoris_conditions(
         if dim_g == 0:
             surj_details[n] = {"dim_target": 0, "rank": 0, "ok": True}
             continue
-        echelon = SparseEchelon(p)
+        echelon = SparseEchelon(F)
         idx_g = cx.path_index[n]
         for small in (c1, c2):
             for chain in small.omega[n]:
-                vec = _embed_path_chain(chain, idx_g, p)
+                vec = _embed_path_chain(chain, idx_g, F)
                 if vec:
                     echelon.add(vec)
         rank = echelon.rank
@@ -911,15 +955,17 @@ def _skeleton_rank_data(
     *,
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
+    field: str = "Fp",
 ) -> Tuple[List[PrimitivePathComplex], Dict[Tuple[int, int], int]]:
     if isinstance(degree, bool) or not isinstance(degree, int) or degree < 0:
         raise ValueError("degree 必须是非负整数")
-    p = validate_prime(prime)
     flats = [G.filtration_flat(level) for level in range(G.order + 1)]
     complexes = [
-        PrimitivePathComplex(fl, max_degree=degree, prime=p, max_paths=max_paths)
+        PrimitivePathComplex(
+            fl, max_degree=degree, prime=prime, max_paths=max_paths, field=field)
         for fl in flats
     ]
+    F = complexes[0].F
     nlev = len(complexes)
     cycle_chains = [cx.cycle_basis_paths(degree) for cx in complexes]
     boundary_vecs = [cx.boundary_image_basis(degree) for cx in complexes]
@@ -927,12 +973,12 @@ def _skeleton_rank_data(
     for i in range(nlev):
         for j in range(i, nlev):
             idx_j = complexes[j].path_index[degree]
-            echelon = SparseEchelon(p)
+            echelon = SparseEchelon(F)
             for vec in boundary_vecs[j]:
                 echelon.add(vec)
             rank_b = echelon.rank
             for chain in cycle_chains[i]:
-                vec = _embed_path_chain(chain, idx_j, p)
+                vec = _embed_path_chain(chain, idx_j, F)
                 if vec:
                     echelon.add(vec)
             R[(i, j)] = int(echelon.rank - rank_b)
@@ -945,9 +991,11 @@ def skeleton_rank_invariant(
     *,
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
+    field: str = "Fp",
 ) -> Dict[Tuple[int, int], int]:
     """返回骨架过滤持续模的秩不变量 ``{(i,j): rank(H_degree(D^i)→H_degree(D^j))}``（i<=j）。"""
-    _, R = _skeleton_rank_data(G, degree, prime=prime, max_paths=max_paths)
+    _, R = _skeleton_rank_data(
+        G, degree, prime=prime, max_paths=max_paths, field=field)
     return R
 
 
@@ -957,13 +1005,11 @@ def skeleton_persistence(
     *,
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
+    field: str = "Fp",
 ) -> List[Dict[str, Any]]:
-    """计算 ``G`` 的骨架过滤在给定维数 ``degree`` 上的持续条形码。
-
-    返回列表：``[{"degree", "birth", "death" (int 或 None=∞), "multiplicity"}, ...]``。
-    ``death`` 是“进入该骨架层级时消失”的层级编号，沿用论文例 7.2 的区间记号。
-    """
-    complexes, R = _skeleton_rank_data(G, degree, prime=prime, max_paths=max_paths)
+    """计算 ``G`` 的骨架过滤在给定维数 ``degree`` 上的持续条形码。"""
+    complexes, R = _skeleton_rank_data(
+        G, degree, prime=prime, max_paths=max_paths, field=field)
     nlev = len(complexes)
 
     def get(i: int, j: int) -> int:
@@ -973,12 +1019,10 @@ def skeleton_persistence(
 
     bars: List[Dict[str, Any]] = []
     for b in range(nlev):
-        # 有限死亡：在层级 d 进入时消失（d > b）
         for d in range(b + 1, nlev):
             mult = get(b, d - 1) - get(b - 1, d - 1) - get(b, d) + get(b - 1, d)
             if mult > 0:
                 bars.append({"degree": degree, "birth": b, "death": d, "multiplicity": int(mult)})
-        # 存活到最后一层：death = None（∞）
         mult_inf = get(b, nlev - 1) - get(b - 1, nlev - 1)
         if mult_inf > 0:
             bars.append({"degree": degree, "birth": b, "death": None, "multiplicity": int(mult_inf)})

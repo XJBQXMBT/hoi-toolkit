@@ -283,9 +283,32 @@ def cmd_primitive(args):
     )
 
     prime = args.prime if args.prime is not None else DEFAULT_PRIME
+    field = args.field
+    if field == "Q" and args.prime is not None:
+        raise SystemExit("--field Q 与 --prime 不能同时指定")
+    if args.graph and args.hyperedges:
+        raise SystemExit("--graph 与 --hyperedges 只能二选一")
     demo = None
     pair = None
-    if args.graph:
+    if args.hyperedges:
+        from .conversion import hyperedges_to_higher_order_digraph
+        with open(args.hyperedges, encoding="utf-8-sig") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            edges = data.get("edges")
+            if edges is None:
+                raise SystemExit("--hyperedges JSON 需要包含 edges 字段")
+            vertices = data.get("vertices", [])
+        else:
+            edges = data
+            vertices = []
+        G = hyperedges_to_higher_order_digraph(
+            vertices, edges,
+            sign_mode=args.sign_mode,
+            min_weight=args.min_weight,
+            bracketing=args.bracketing,
+        )
+    elif args.graph:
         with open(args.graph, encoding="utf-8-sig") as f:
             data = json.load(f)
         G = HigherOrderDigraph.from_dict(data)
@@ -305,20 +328,27 @@ def cmd_primitive(args):
     print("高阶交互有向图: 阶=%d | 基础顶点=%d | 交互=%d | 展平顶点=%d | 展平边=%d" % (
         G.order, len(G.vertices), len(G.interactions), len(flat.vertices), len(flat.edges)))
     payload = {"order": G.order, "n_vertices": len(G.vertices),
-               "n_interactions": len(G.interactions), "prime": prime}
+               "n_interactions": len(G.interactions), "field": field,
+               "prime": (None if field == "Q" else prime)}
+    if args.hyperedges:
+        payload["hyperedges_options"] = {
+            "sign_mode": args.sign_mode, "min_weight": args.min_weight,
+            "bracketing": args.bracketing,
+        }
 
     def fmt(b):
         return " ".join("β%d=%d" % (k, b[k]) for k in sorted(b))
 
     if pair is not None:
         res = relative_homology(pair[0], pair[1], max_degree=args.max_degree,
-                                prime=prime, max_paths=args.max_paths)
+                                prime=prime, max_paths=args.max_paths, field=field)
         print("相对同调 H_n(G, G0):", fmt(res.betti), "| 商链维数:", res.omega_dims)
         payload["relative_betti"] = {str(k): v for k, v in res.betti.items()}
         payload["relative_omega_dims"] = {str(k): v for k, v in res.omega_dims.items()}
     else:
         res = primitive_homology(G, max_degree=args.max_degree, prime=prime,
-                                 max_paths=args.max_paths, with_generators=args.generators)
+                                 max_paths=args.max_paths, with_generators=args.generators,
+                                 field=field)
         print("原始 GLMY 同调 H_n(G):", fmt(res.betti))
         print("Ω 维数:", res.omega_dims, "| 允许路径数:", res.path_counts)
         payload["betti"] = {str(k): v for k, v in res.betti.items()}
@@ -342,7 +372,8 @@ def cmd_primitive(args):
     if bar_degs:
         payload["barcodes"] = {}
         for d in bar_degs:
-            bars = skeleton_persistence(G, degree=d, prime=prime, max_paths=args.max_paths)
+            bars = skeleton_persistence(G, degree=d, prime=prime, max_paths=args.max_paths,
+                                        field=field)
             print("骨架过滤持续条形码 (k=%d): %s" % (d, format_barcode(bars)))
             payload["barcodes"][str(d)] = bars
 
@@ -410,9 +441,17 @@ def main():
 
     pr = sub.add_parser("primitive", help="高阶交互有向图 + 原始 GLMY 同调（论文 Dong-Zhong-Li）")
     pr.add_argument("--graph", default=None, help="JSON：{vertices:[...], interactions:[...]} 或交互列表")
+    pr.add_argument("--hyperedges", default=None,
+                    help="超边 JSON：[{tail,head,sign,weight}] 或 {vertices,edges}；直接编码成 HOI 有向图")
+    pr.add_argument("--sign-mode", choices=["mixed", "pos", "neg", "all"], default="mixed",
+                    dest="sign_mode", help="--hyperedges 使用的符号筛选")
+    pr.add_argument("--min-weight", type=float, default=0.0, dest="min_weight")
+    pr.add_argument("--bracketing", choices=["left", "right"], default="left")
     pr.add_argument("--demo", choices=["3.5", "6.2", "7.2"], default="3.5")
     pr.add_argument("--max-degree", type=int, default=3, dest="max_degree")
     pr.add_argument("--prime", type=int, default=None)
+    pr.add_argument("--field", choices=["Fp", "Q"], default="Fp",
+                    help="系数域：Fp（默认，需素数 --prime）或 Q（有理数，精确特征0）")
     pr.add_argument("--max-paths", type=int, default=200000, dest="max_paths")
     pr.add_argument("--generators", action="store_true")
     pr.add_argument("--barcode-degree", type=int, default=None, dest="barcode_degree")

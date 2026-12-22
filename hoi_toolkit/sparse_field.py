@@ -1,28 +1,37 @@
 # -*- coding: utf-8 -*-
-"""稀疏有限域线性代数（``F_p`` 上精确、零第三方依赖）。
+"""稀疏精确线性代数：素域 ``F_p`` 与有理数域 ``Q``（零第三方依赖）。
 
-本模块只做计算内核，供 :mod:`hoi_toolkit.primitive_glmy` 使用。所有向量均以
-``dict[int, int]`` 表示：键为坐标（列）下标，值为 ``1..p-1`` 的非零系数；零向量
+所有向量均以 ``dict[int, 标量]`` 表示：键为坐标（列）下标，值为非零系数；零向量
 写作空字典。这样在路径同调这类「每列只有少数非零元」的矩阵上可以避开稠密
 高斯消元的 O(n^3) 退化，同时保持完全精确。
 
+域参数 ``p`` 可以是：
+* 素数 ``int``：素域 ``F_p``（默认推荐，快）；
+* ``None``、``"Q"``、``"QQ"`` 或 :data:`RATIONAL`：有理数域 ``Q``（精确特征 0，
+  适合小/中等规模与核对挠元影响；运算用 ``fractions.Fraction``，较大图较慢）；
+* 已有的域对象（:class:`PrimeField` / :class:`RationalField`）。
+
 约定
 ----
-* 主元总是取当前向量的**最大**非零坐标（``max(vec)``）。这样消元过程中
-  新主元严格下降，算法的终止性与坐标求解的正确性容易验证；
-* 所有运算均在素域 ``F_p`` 上完成，边界输入由 :func:`validate_prime` 检查；
-* 增量基（:class:`SparseEchelon`）用于快速求秩；带组合系数的
-  :func:`kernel_of_columns` 用于求线性映射的核；:class:`CoordinateSolver`
-  用于把向量表示为给定基底的坐标（诱导链映射、同调映射与相对同调需要）。
+* 主元总是取当前向量的**最大**非零坐标（``max(vec)``）。消元过程中主元严格下降，
+  算法的终止性与坐标求解的正确性容易验证；
+* 素域运算在模 ``p`` 下进行；有理数域运算为分数精确运算。
 """
 from __future__ import annotations
 
-from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from fractions import Fraction
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
 
-SparseVector = Dict[int, int]
+SparseVector = Dict[int, object]
+FieldLike = Union[int, str, None, "Field"]
 
 __all__ = [
     "SparseVector",
+    "Field",
+    "PrimeField",
+    "RationalField",
+    "RATIONAL",
+    "as_field",
     "is_prime",
     "validate_prime",
     "clean_vector",
@@ -35,7 +44,7 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# 素域检查
+# 素性检查与域对象
 # ---------------------------------------------------------------------------
 
 def is_prime(n: int) -> bool:
@@ -70,77 +79,194 @@ def is_prime(n: int) -> bool:
 
 
 def validate_prime(p: int) -> int:
-    """检查 ``p`` 是 >= 2 的素数；否则抛 ``ValueError``。"""
+    """检查 ``p`` 是 >= 2 且 < 2^64 的素数；否则抛 ``ValueError``。"""
     if isinstance(p, bool) or not isinstance(p, int):
         raise ValueError("素数域特征 prime 必须是整数，收到 %r" % (p,))
-    if p < 2 or not is_prime(p):
-        raise ValueError("素数域特征 prime 必须是素数（且 >= 2），收到 %r" % (p,))
+    if p < 2 or p >= (1 << 64) or not is_prime(p):
+        raise ValueError("素数域特征 prime 必须是 [2, 2^64) 内的素数，收到 %r" % (p,))
     return p
+
+
+class Field:
+    """有限域/有理数域的抽象接口。"""
+
+    name: str = "field"
+    characteristic: Optional[int] = None
+
+    def norm(self, x):
+        raise NotImplementedError
+
+    def add(self, a, b):
+        raise NotImplementedError
+
+    def sub(self, a, b):
+        raise NotImplementedError
+
+    def neg(self, a):
+        raise NotImplementedError
+
+    def mul(self, a, b):
+        raise NotImplementedError
+
+    def inv(self, a):
+        raise NotImplementedError
+
+
+class PrimeField(Field):
+    """素域 ``F_p``，元素用 ``int``（0..p-1）表示。"""
+
+    __slots__ = ("p",)
+    name = "F_p"
+
+    def __init__(self, p: int) -> None:
+        self.p = validate_prime(p)
+        self.characteristic = self.p
+
+    def norm(self, x):
+        return int(x) % self.p
+
+    def add(self, a, b):
+        return (a + b) % self.p
+
+    def sub(self, a, b):
+        return (a - b) % self.p
+
+    def neg(self, a):
+        return (-a) % self.p
+
+    def mul(self, a, b):
+        return (a * b) % self.p
+
+    def inv(self, a):
+        av = int(a) % self.p
+        if not av:
+            raise ZeroDivisionError("F_%d 中 0 没有逆元" % self.p)
+        return pow(av, self.p - 2, self.p)
+
+
+class RationalField(Field):
+    """有理数域 ``Q``，元素用 :class:`fractions.Fraction` 表示。"""
+
+    __slots__ = ()
+    name = "Q"
+    characteristic = 0
+
+    def norm(self, x):
+        return x if isinstance(x, Fraction) else Fraction(x)
+
+    def add(self, a, b):
+        return a + b
+
+    def sub(self, a, b):
+        return a - b
+
+    def neg(self, a):
+        return -a
+
+    def mul(self, a, b):
+        return a * b
+
+    def inv(self, a):
+        if not a:
+            raise ZeroDivisionError("Q 中 0 没有逆元")
+        return 1 / a
+
+
+RATIONAL = RationalField()
+_PRIME_FIELDS: Dict[int, PrimeField] = {}
+
+
+def as_field(spec: FieldLike) -> Field:
+    """把域参数规范成 :class:`Field` 对象。
+
+    ``spec`` 为素数 ``int`` 时返回缓存/新建的 :class:`PrimeField`；
+    为 ``None`` / ``"Q"`` / ``"QQ"`` / ``RATIONAL`` 时返回 :data:`RATIONAL`；
+    已经是 :class:`Field` 的子类实例时直接返回。
+    """
+    if isinstance(spec, Field):
+        return spec
+    if isinstance(spec, str):
+        key = spec.strip().upper()
+        if key in ("Q", "QQ", "RATIONAL"):
+            return RATIONAL
+        raise ValueError("不支持的域 %r；请传素数 int 或 'Q'" % (spec,))
+    if spec is None:
+        return RATIONAL
+    if isinstance(spec, bool) or not isinstance(spec, int):
+        raise TypeError("域参数必须是素数 int、'Q' 或 Field 对象，收到 %r" % (spec,))
+    field = _PRIME_FIELDS.get(spec)
+    if field is None:
+        field = PrimeField(spec)
+        if len(_PRIME_FIELDS) < 128:
+            _PRIME_FIELDS[spec] = field
+    return field
 
 
 # ---------------------------------------------------------------------------
 # 稀疏向量工具
 # ---------------------------------------------------------------------------
 
-def clean_vector(vector: Mapping[int, int], p: int) -> SparseVector:
-    """规范化稀疏向量：系数模 p、去零。"""
+def clean_vector(vector: Mapping[int, object], field: FieldLike) -> SparseVector:
+    """规范化稀疏向量：系数转到域中、去零。"""
+    F = as_field(field)
     out: SparseVector = {}
     for k, v in vector.items():
-        nv = int(v) % p
+        nv = F.norm(v)
         if nv:
             out[int(k)] = nv
     return out
 
 
-def sparse_add_scaled(target: SparseVector, source: Mapping[int, int], scale: int, p: int) -> None:
-    """就地执行 ``target += scale * source``（模 p）。"""
-    factor = int(scale) % p
-    if not factor:
+def sparse_add_scaled(target: SparseVector, source: Mapping[int, object], scale, field: FieldLike) -> None:
+    """就地执行 ``target += scale * source``。"""
+    F = as_field(field)
+    factor = F.norm(scale)
+    if factor == 0:
         return
     for k, v in source.items():
-        nv = (target.get(k, 0) + factor * v) % p
+        nv = F.add(target.get(k, 0), F.mul(factor, F.norm(v)))
         if nv:
             target[k] = nv
         else:
             target.pop(k, None)
 
 
-def _scale_inplace(vec: SparseVector, scale: int, p: int) -> None:
-    factor = int(scale) % p
+def _scale_inplace(vec: SparseVector, scale, F: Field) -> None:
+    factor = F.norm(scale)
     if factor == 1:
         return
     if factor == 0:
         vec.clear()
         return
     for k in list(vec.keys()):
-        nv = (vec[k] * factor) % p
+        nv = F.mul(vec[k], factor)
         if nv:
             vec[k] = nv
         else:
             del vec[k]
 
 
-def _subtract_multiple(target: SparseVector, source: Mapping[int, int], factor: int, p: int) -> None:
-    """就地执行 ``target -= factor * source``（模 p），并清理零元。"""
-    f = int(factor) % p
-    if not f:
+def _subtract_multiple(target: SparseVector, source: Mapping[int, object], factor, F: Field) -> None:
+    """就地执行 ``target -= factor * source``。"""
+    f = F.norm(factor)
+    if f == 0:
         return
     for k, v in source.items():
-        nv = (target.get(k, 0) - f * v) % p
+        nv = F.sub(target.get(k, 0), F.mul(f, v))
         if nv:
             target[k] = nv
         else:
             target.pop(k, None)
 
 
-def _normalize_pivot(vec: SparseVector, p: int) -> None:
+def _normalize_pivot(vec: SparseVector, F: Field) -> None:
     """把向量首项（最大坐标）的系数缩放为 1。"""
     if not vec:
         return
     col = max(vec)
-    inv = pow(vec[col], p - 2, p)
+    inv = F.inv(vec[col])
     if inv != 1:
-        _scale_inplace(vec, inv, p)
+        _scale_inplace(vec, inv, F)
 
 
 # ---------------------------------------------------------------------------
@@ -148,17 +274,18 @@ def _normalize_pivot(vec: SparseVector, p: int) -> None:
 # ---------------------------------------------------------------------------
 
 class SparseEchelon:
-    """``F_p^m`` 的增量行阶梯基，用于快速判断线性相关性 / 求秩。
+    """``F^m`` 的增量行阶梯基，用于快速判断线性相关性 / 求秩。
 
     维护 ``pivot -> normalized row``，其中 row 的最大非零坐标为 pivot 且值为 1。
     每次 :meth:`add` 把一个向量对现有基做消元；若余项非零则加入并返回 True，
-    否则返回 False。时间复杂度约为 O(nnz * 基的稀疏度)，远比稠密 RREF 省时。
+    否则返回 False。
     """
 
-    __slots__ = ("p", "_pivots")
+    __slots__ = ("field", "p", "_pivots")
 
-    def __init__(self, p: int) -> None:
-        self.p = validate_prime(p)
+    def __init__(self, field: FieldLike) -> None:
+        self.field = as_field(field)
+        self.p = self.field.characteristic
         self._pivots: Dict[int, SparseVector] = {}
 
     def __len__(self) -> int:
@@ -170,43 +297,44 @@ class SparseEchelon:
 
     def copy(self) -> "SparseEchelon":
         other = SparseEchelon.__new__(SparseEchelon)
+        other.field = self.field
         other.p = self.p
         other._pivots = {k: dict(v) for k, v in self._pivots.items()}
         return other
 
-    def add(self, vector: Mapping[int, int]) -> bool:
-        p = self.p
-        v = clean_vector(vector, p)
+    def add(self, vector: Mapping[int, object]) -> bool:
+        F = self.field
+        v = clean_vector(vector, F)
         while v:
             col = max(v)
             row = self._pivots.get(col)
             if row is None:
-                _normalize_pivot(v, p)
+                _normalize_pivot(v, F)
                 self._pivots[col] = v
                 return True
             factor = v[col]
-            _subtract_multiple(v, row, factor, p)
+            _subtract_multiple(v, row, factor, F)
         return False
 
-    def reduce(self, vector: Mapping[int, int]) -> SparseVector:
+    def reduce(self, vector: Mapping[int, object]) -> SparseVector:
         """返回向量模当前基的余项（不修改基）。"""
-        p = self.p
-        v = clean_vector(vector, p)
+        F = self.field
+        v = clean_vector(vector, F)
         while v:
             col = max(v)
             row = self._pivots.get(col)
             if row is None:
                 break
-            _subtract_multiple(v, row, v[col], p)
+            _subtract_multiple(v, row, v[col], F)
         return v
 
-    def contains(self, vector: Mapping[int, int]) -> bool:
+    def contains(self, vector: Mapping[int, object]) -> bool:
         return not self.reduce(vector)
 
 
-def sparse_rank(vectors: Iterable[Mapping[int, int]], p: int) -> int:
+def sparse_rank(vectors: Iterable[Mapping[int, object]], field: FieldLike) -> int:
     """一组稀疏向量的秩。"""
-    echelon = SparseEchelon(p)
+    echelon = SparseEchelon(field)
     for vec in vectors:
         echelon.add(vec)
     return len(echelon)
@@ -216,40 +344,36 @@ def sparse_rank(vectors: Iterable[Mapping[int, int]], p: int) -> int:
 # 核：列向量之间的线性关系
 # ---------------------------------------------------------------------------
 
-def kernel_of_columns(columns: Sequence[Mapping[int, int]], p: int) -> List[SparseVector]:
+def kernel_of_columns(columns: Sequence[Mapping[int, object]], field: FieldLike) -> List[SparseVector]:
     """求以 ``columns`` 为列的矩阵的核（右零空间）的一组基。
 
     返回列表，每个元素是 ``dict[列下标, 系数]``，表示
     ``sum_j x_j * columns[j] == 0``。每个相关列产生一个独立关系（该列下标处
     系数为 1），因此返回的关系构成核的一组基，维数为 ``列数 - 秩``。
-
-    这是路径复形 ``Ω_n`` 构造的核心：把每个允许 n-路径的非法面投影写成
-    一根稀疏列，核中的向量正是所有满足 ``∂u ∈ A_{n-1}`` 的链。
     """
-    p = validate_prime(p)
+    F = as_field(field)
     pivots: Dict[int, Tuple[SparseVector, SparseVector]] = {}
     relations: List[SparseVector] = []
     for j, raw in enumerate(columns):
-        v = clean_vector(raw, p)
+        v = clean_vector(raw, F)
         combo: SparseVector = {j: 1}
         inserted = False
         while v:
             col = max(v)
             entry = pivots.get(col)
             if entry is None:
-                inv = pow(v[col], p - 2, p)
+                inv = F.inv(v[col])
                 if inv != 1:
-                    _scale_inplace(v, inv, p)
-                    _scale_inplace(combo, inv, p)
+                    _scale_inplace(v, inv, F)
+                    _scale_inplace(combo, inv, F)
                 pivots[col] = (v, combo)
                 inserted = True
                 break
             row_vec, row_combo = entry
             factor = v[col]
-            _subtract_multiple(v, row_vec, factor, p)
-            _subtract_multiple(combo, row_combo, factor, p)
+            _subtract_multiple(v, row_vec, factor, F)
+            _subtract_multiple(combo, row_combo, factor, F)
         if not inserted:
-            # v == 0：得到关系 combo
             if combo:
                 relations.append(combo)
     return relations
@@ -264,35 +388,34 @@ class CoordinateSolver:
 
     构造时对基底做增量消元，同时记录每个阶梯行对应原基底的坐标变换。
     调用 :meth:`solve` 求 ``target = Σ x_j basis_j`` 的系数 ``x``（稀疏返回）。
-
-    复杂度约为 O(求解向量非零元数 × 平均消元步数)，并且一次构造可重复求解；
-    避免旧实现对每个右端项重复做稠密 RREF 的开销。
     """
 
-    __slots__ = ("p", "_pivots")
+    __slots__ = ("field", "p", "_pivots")
 
-    def __init__(self, basis_vectors: Sequence[Mapping[int, int]], p: int) -> None:
-        self.p = validate_prime(p)
+    def __init__(self, basis_vectors: Sequence[Mapping[int, object]], field: FieldLike) -> None:
+        self.field = as_field(field)
+        self.p = self.field.characteristic
         self._pivots: Dict[int, Tuple[SparseVector, SparseVector]] = {}
+        F = self.field
         for j, raw in enumerate(basis_vectors):
-            v = clean_vector(raw, self.p)
+            v = clean_vector(raw, F)
             trans: SparseVector = {j: 1}
             inserted = False
             while v:
                 col = max(v)
                 entry = self._pivots.get(col)
                 if entry is None:
-                    inv = pow(v[col], self.p - 2, self.p)
+                    inv = F.inv(v[col])
                     if inv != 1:
-                        _scale_inplace(v, inv, self.p)
-                        _scale_inplace(trans, inv, self.p)
+                        _scale_inplace(v, inv, F)
+                        _scale_inplace(trans, inv, F)
                     self._pivots[col] = (v, trans)
                     inserted = True
                     break
                 row_vec, row_trans = entry
                 factor = v[col]
-                _subtract_multiple(v, row_vec, factor, self.p)
-                _subtract_multiple(trans, row_trans, factor, self.p)
+                _subtract_multiple(v, row_vec, factor, F)
+                _subtract_multiple(trans, row_trans, factor, F)
             if not inserted:
                 raise ValueError("CoordinateSolver: 第 %d 个基向量与前面的基向量线性相关" % j)
 
@@ -300,15 +423,10 @@ class CoordinateSolver:
     def rank(self) -> int:
         return len(self._pivots)
 
-    @property
-    def ambient_dim(self) -> int:
-        """基底向量所在空间的坐标幅度（主元最大值）。"""
-        return max(self._pivots) if self._pivots else 0
-
-    def solve(self, target: Mapping[int, int]) -> SparseVector:
+    def solve(self, target: Mapping[int, object]) -> SparseVector:
         """返回坐标 ``x``；若 target 不在基张成的子空间内抛 ``ValueError``。"""
-        p = self.p
-        v = clean_vector(target, p)
+        F = self.field
+        v = clean_vector(target, F)
         coords: SparseVector = {}
         while v:
             col = max(v)
@@ -317,16 +435,16 @@ class CoordinateSolver:
                 raise ValueError("目标向量不在给定基张成的子空间内（剩余主元列 %d）" % col)
             row_vec, row_trans = entry
             factor = v[col]
-            _subtract_multiple(v, row_vec, factor, p)
+            _subtract_multiple(v, row_vec, factor, F)
             for k, c in row_trans.items():
-                nv = (coords.get(k, 0) + factor * c) % p
+                nv = F.add(coords.get(k, 0), F.mul(factor, c))
                 if nv:
                     coords[k] = nv
                 else:
                     coords.pop(k, None)
         return coords
 
-    def contains(self, target: Mapping[int, int]) -> bool:
+    def contains(self, target: Mapping[int, object]) -> bool:
         try:
             self.solve(target)
             return True

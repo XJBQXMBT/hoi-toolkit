@@ -26,9 +26,10 @@ irregular paths [@grigoryan2012homologies; @li2025primitive].
 
 `hoi_toolkit` is a zero-dependency, pure-Python implementation of this theory. It
 integrates data structures for higher-order interaction digraphs, exact sparse
-homology over finite prime fields, relative homology, homomorphisms and one-step
-H-homotopy witnesses, Mayer–Vietoris condition checks, canonical skeleton-filtration
-persistence, and a bridge from directed hyperedges estimated from time-series data.
+homology over finite prime fields or exactly over the rational field `Q`, relative
+homology, homomorphisms and one-step H-homotopy witnesses, Mayer–Vietoris condition
+checks, canonical skeleton-filtration persistence, and a bridge from directed
+hyperedges estimated from time-series data.
 The package is designed both as a reproducible reference implementation of the
 mathematical results and as a practical engine for analysing moderate-size networks.
 
@@ -67,9 +68,10 @@ The core package has no third-party dependencies. Its main components are:
 
 2. **Exact sparse homology layer** (`sparse_field.py`, `primitive_glmy.py`). For a
    degree `n`, `Ω_n` is the kernel of the sparse "forbidden face" matrix. Kernels,
-   ranks, and coordinates are computed over `F_p` by an incremental sparse
-   echelon algorithm with explicit combination tracking; no floating-point
-   arithmetic is used. Betti numbers are obtained as
+   ranks, and coordinates are computed over a field—`F_p` by default or exactly
+   over `Q` with `field="Q"`—by an incremental sparse echelon algorithm with
+   explicit combination tracking; no floating-point arithmetic is used. Betti
+   numbers are obtained as
    `dim Ω_n − rank ∂_n − rank ∂_{n+1}`, representatives are selected modulo boundary
    images, and relative Betti numbers are computed from the long exact sequence of
    a pair. Persistence is computed from the rank invariant
@@ -85,8 +87,9 @@ The core package has no third-party dependencies. Its main components are:
 
 4. **Data bridge and CLI.** `hyperedges_to_higher_order_digraph` maps directed
    hyperedges to nested interactions with an explicit, documented bracketing
-   convention. The command `python -m hoi_toolkit primitive` accepts JSON graphs,
-   prints Betti numbers, optional generators and barcodes, and writes JSON.
+   convention. The command `python -m hoi_toolkit primitive` accepts JSON graphs or
+   hyperedge JSON files (`--hyperedges`), selects `F_p` or `Q`, prints Betti
+   numbers, optional generators and barcodes, and writes JSON.
 
 The package preserves compatibility with the earlier version's estimator and
 tree-complex interfaces. The new modules are exported from the top level, and
@@ -113,30 +116,38 @@ not only example outputs:
 - **Algebraic invariants.** Tests verify `∂(Ω_n) ⊆ Ω_{n-1}` and `∂² = 0`; the
   truncated Euler–Poincaré identity; independence of homology representatives;
   the chain-map identity `∂_H M_n = M_{n-1} ∂_G` for strict homomorphisms over 15
-  random embeddings; H-homotopy invariance in a non-trivial example; the
-  Mayer–Vietoris condition checker on successful and failing pairs; and consistency
-  between barcodes, rank invariants and final Betti numbers on 25 random
-  higher-order graphs.
+  random embeddings; H-homotopy invariance in non-trivial examples; functoriality
+  `g_* f_* = Id` on graphs with extra components; the Mayer–Vietoris condition
+  checker on successful and failing pairs; skeleton rank invariants against an
+  independent dense reference (36 cases); and consistency between barcodes, rank
+  invariants and final Betti numbers on 25 random higher-order graphs.
+- **Rational coefficients.** The `Q` arithmetic is checked against dense
+  Fraction-valued RREF on 60 random matrices, and the full Q-mode pipeline
+  (homology, relative homology, persistence, induced maps and JSON output) is
+  compared with the large-prime computation on random graphs.
 - **End-to-end checks.** A simulated four-species ODE system containing two
   second-order interactions was sampled as 80 noisy trajectories, passed through
   the estimator and the hyperedge bridge, and analysed homologically; all six true
   hyperedges were recovered and the true and estimated digraphs gave identical
   Betti numbers and persistence. On the PNAS three-species data, 300 higher-order
-  interaction digraphs (100 strains × three sign modes) were analysed in 0.25 s.
+  interaction digraphs (100 strains × three sign modes) were analysed in about 0.2 s.
 
 Performance is documented by a seeded benchmark script. On CPython 3.13, random
 sparse digraphs with 100 vertices and 378 edges finish degree-2 homology in about
-0.02 s, and 200 vertices with 806 edges in about 0.05 s; a 20-vertex graph with
-14,990 allowed paths up to degree 4 finishes degree-3 homology in about 0.07 s.
+0.014 s, and 200 vertices with 806 edges in about 0.038 s; a 20-vertex graph with
+14,990 allowed paths up to degree 4 finishes degree-3 homology in about 0.09 s.
 The practical bottleneck is path enumeration, which grows with the number of
 allowed walks; the default budget is 200,000 paths per degree.
 
 # Limitations
 
-The implementation works over finite prime fields. Over tiny characteristics,
-torsion in path homology can produce Betti numbers different from characteristic
-zero; users should choose a large prime and state the field. Persistence currently
-handles the canonical skeleton filtration only. The H-homotopy API finds one-step
+The default computations are over finite prime fields; exact rational
+coefficients are also available through `field="Q"` using `fractions.Fraction`.
+Over tiny characteristics, torsion in path homology can produce Betti numbers
+different from characteristic zero; users should state the field, choose a large
+prime for fast screening, and use `Q` for small or moderate cases whenever exact
+characteristic-zero values matter. The `Q` mode is slower because denominators can
+grow. Persistence currently handles the canonical skeleton filtration only. The H-homotopy API finds one-step
 witnesses and verifies induced maps; it does not search for arbitrary multi-step
 homotopies or compute homotopy classes. Relative homology returns Betti numbers and
 relative chain dimensions but not representative relative cycles. Künneth formulas

@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dense_reference import dense_complex, dense_relative_betti
+from dense_reference import dense_complex, dense_relative_betti, dense_skeleton_rank_invariant
 
 from hoi_toolkit import (
     ComputationLimitError,
@@ -373,6 +373,57 @@ def test_mayer_vietoris_conditions_and_exactness_dimensions():
 # ---------------------------------------------------------------- 5. 持续同调
 
 
+def test_persistence_rank_vs_dense_reference():
+    """独立稠密实现按定义计算骨架过滤秩不变量 R(i,j)，与稀疏实现逐项对照。"""
+    rng = random.Random(606)
+    tested = 0
+    for _ in range(18):
+        G = _random_hoi(rng, n_max=3)
+        p = rng.choice([2, 3, 5, 1000003])
+        for degree in (0, 1):
+            expected = dense_skeleton_rank_invariant(G, degree, p)
+            got = skeleton_rank_invariant(G, degree=degree, prime=p, max_paths=50000)
+            assert got == expected, (degree, p, got, expected)
+            tested += 1
+    assert tested == 36
+
+
+def test_induced_map_functoriality_with_extra_components():
+    """严格包含 f:G→H 与收缩 g:H→G 满足 (g∘f)_* = Id。"""
+    rng = random.Random(707)
+    for _ in range(10):
+        G = _random_hoi(rng, n_max=3)
+        if not G.vertices:
+            continue
+        extra = ["x", "y"]
+        H = HigherOrderDigraph(
+            vertices=list(G.vertices) + extra,
+            interactions=list(G.interactions) + [("x", "y")],
+        )
+        f = strict_homomorphism_from_vertices(G, H, {v: v for v in G.vertices})
+        # g 在 G 上恒等，把额外点/边压到 G 内（严格同态要求交互像仍是交互）
+        g_vertices = {v: v for v in G.vertices}
+        g_vertices.update({"x": G.vertices[0], "y": G.vertices[1] if len(G.vertices) > 1 else G.vertices[0]})
+        try:
+            # 额外边 x→y 的像若退化则 H 不能严格映回 G；此时跳过该随机图
+            g = strict_homomorphism_from_vertices(H, G, g_vertices)
+        except ValueError:
+            continue
+        assert is_strict_homomorphism(H, G, g)
+        p = rng.choice([2, 3, 5, 1000003])
+        for degree in (0, 1):
+            fmap = induced_homology_map(G, H, f, degree=degree, prime=p)
+            gmap = induced_homology_map(H, G, g, degree=degree, prime=p)
+            assert fmap.codomain_betti == gmap.domain_betti
+            assert gmap.codomain_betti == fmap.domain_betti
+            # 合成 g_* ∘ f_* = I_{H_degree(G)}
+            beta_g = fmap.domain_betti
+            for i in range(beta_g):
+                for j in range(beta_g):
+                    s = sum(gmap.matrix[i][k] * fmap.matrix[k][j] for k in range(beta_g)) % p
+                    assert s == (1 if i == j else 0), (degree, p, gmap.matrix, fmap.matrix)
+
+
 def test_persistence_rank_invariant_consistency():
     rng = random.Random(8088)
     for _ in range(25):
@@ -446,6 +497,53 @@ def test_induced_map_nontrivial_rank():
     assert hm.domain_betti == 1 and hm.codomain_betti == 2
     # 映射像秩为 1
     assert hm.matrix in ([[1], [0]], [[0], [1]])
+
+
+def test_rational_coefficient_mode():
+    """Q 系数域与素域结果对照，并覆盖相对同调、持续同调、诱导映射与 JSON 序列化。"""
+    import json
+    G = example_3_5()
+    rq = primitive_homology(G, max_degree=2, field="Q", with_generators=True)
+    rp = primitive_homology(G, max_degree=2, prime=1000003)
+    assert rq.field == "Q" and rq.prime is None
+    assert rq.betti == rp.betti == {0: 1, 1: 1, 2: 0}
+    assert len(rq.generators[1]) == 1
+    encoded = json.loads(json.dumps(rq.to_dict(), ensure_ascii=False))
+    assert encoded["field"] == "Q" and encoded["prime"] is None
+    # 相对、持续、诱导映射在 Q 上与素域一致
+    G0 = example_6_2_pair()[1]
+    assert relative_homology(G, G0, max_degree=2, field="Q").betti == {
+        0: 0, 1: 1, 2: 0
+    }
+    H = example_7_2()
+    assert _bars_to_dict(skeleton_persistence(H, degree=0, field="Q")) == {
+        (0, None): 1, (0, 1): 3, (1, 2): 2
+    }
+    assert skeleton_rank_invariant(H, degree=1, field="Q") == skeleton_rank_invariant(H, degree=1)
+    A = HigherOrderDigraph(vertices=["a", "b"], interactions=[("a", "b")])
+    B = HigherOrderDigraph(vertices=["c", "d"], interactions=[("c", "d")])
+    assert mayer_vietoris_conditions(A, B, max_degree=2, field="Q")["holds"]
+    id_map = {t: t for t in G.terms}
+    Mq = induced_chain_map(G, G, id_map, max_degree=2, field="Q")
+    for n in range(3):
+        dim = len(Mq[n])
+        assert all(Mq[n][i][j] == (1 if i == j else 0) for i in range(dim) for j in range(dim))
+    hmq = induced_homology_map(G, G, id_map, degree=1, field="Q")
+    assert hmq.matrix == [[1]] and hmq.field == "Q"
+    # field='Q' 与非默认 prime 同用应被拒绝
+    try:
+        PrimitivePathComplex(G, prime=5, field="Q")
+        raise AssertionError("Q mode with explicit prime should fail")
+    except ValueError:
+        pass
+    # 随机小图：Q 与默认大素数域在无挠元情形应一致
+    rng = random.Random(909)
+    for _ in range(15):
+        F = _random_flat(rng, n_max=4)
+        deg = rng.choice([1, 2])
+        bq = primitive_homology(F, max_degree=deg, field="Q").betti
+        bp = primitive_homology(F, max_degree=deg, prime=1000003).betti
+        assert bq == bp
 
 
 if __name__ == "__main__":

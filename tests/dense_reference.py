@@ -189,6 +189,75 @@ def dense_complex(flat, max_degree: int, p: int) -> Dict[str, Any]:
     }
 
 
+def dense_skeleton_rank_invariant(G, degree: int, p: int) -> Dict[Tuple[int, int], int]:
+    """稠密参考实现：直接按定义计算骨架过滤的秩不变量 R(i,j)。"""
+    nlev = G.order + 1
+    refs = []
+    cycle_chains = []
+    boundary_vecs = []
+    for level in range(nlev):
+        flat = G.filtration_flat(level)
+        ref = dense_complex(flat, degree, p)
+        refs.append(ref)
+        dim = ref["omega_dims"][degree]
+        # 闭链空间在 paths[degree] 环境坐标中的基
+        if dim == 0:
+            cyc_vecs: List[List[int]] = []
+        else:
+            if degree == 0:
+                coords_basis = [[1 if i == j else 0 for i in range(dim)] for j in range(dim)]
+            else:
+                coords_basis = _nullspace(ref["D"][degree], dim, p)
+            omega_vecs = []
+            idx_d = ref["index"][degree]
+            for chain in ref["omega"][degree]:
+                vec = [0] * len(ref["paths"][degree])
+                for path, c in chain.items():
+                    vec[idx_d[path]] = (vec[idx_d[path]] + c) % p
+                omega_vecs.append(vec)
+            cyc_vecs = []
+            for coefs in coords_basis:
+                acc = [0] * len(ref["paths"][degree])
+                for j, c in enumerate(coefs):
+                    if c:
+                        row = omega_vecs[j]
+                        acc = [(a + c * b) % p for a, b in zip(acc, row)]
+                cyc_vecs.append(acc)
+        # 边界像 im ∂_{degree+1} 在 paths[degree] 坐标中的生成元
+        bvecs = []
+        idx_d = ref["index"][degree]
+        for chain in ref["omega"].get(degree + 1, []):
+            w = _boundary_chain(chain, p)
+            vec = [0] * len(ref["paths"][degree])
+            for path, c in w.items():
+                vec[idx_d[path]] = (vec[idx_d[path]] + c) % p
+            if any(vec):
+                bvecs.append(vec)
+        cycle_chains.append(
+            [{ref["paths"][degree][k]: c for k, c in enumerate(vec) if c} for vec in cyc_vecs]
+        )
+        boundary_vecs.append(bvecs)
+
+    R: Dict[Tuple[int, int], int] = {}
+    for i in range(nlev):
+        for j in range(i, nlev):
+            ncols = len(refs[j]["paths"][degree]) if refs[j]["paths"][degree] else 0
+            if ncols == 0:
+                R[(i, j)] = 0
+                continue
+            rows = [list(v) for v in boundary_vecs[j]]
+            rank_b = _rank(rows, ncols, p) if rows else 0
+            idx_j = refs[j]["index"][degree]
+            for chain in cycle_chains[i]:
+                vec = [0] * ncols
+                for path, c in chain.items():
+                    k = idx_j[path]
+                    vec[k] = (vec[k] + c) % p
+                rows.append(vec)
+            R[(i, j)] = _rank(rows, ncols, p) - rank_b
+    return R
+
+
 def dense_relative_betti(big: Dict[str, Any], small: Dict[str, Any], max_degree: int, p: int) -> Dict[int, int]:
     """直接按定义 6.1 构造商复形 Ω_n(G)/Ω_n(G0) 计算相对 Betti（稠密）。"""
     top = max_degree + 1

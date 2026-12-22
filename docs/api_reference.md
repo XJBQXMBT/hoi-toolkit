@@ -1,4 +1,4 @@
-# API 参考（hoi_toolkit 0.5.0）
+# API 参考（hoi_toolkit 0.6.0）
 
 > 本文档只列与“高阶交互有向图 + 原始 GLMY 同调 + 持续同调”相关的公共 API；
 > 估计器与旧版拓扑接口见 `README.md`。
@@ -39,12 +39,15 @@
 
 ## 2. 原始 GLMY 同调
 
-### `PrimitivePathComplex(digraph, max_degree=2, *, prime=DEFAULT_PRIME, max_paths=DEFAULT_MAX_PATHS)`
+### `PrimitivePathComplex(digraph, max_degree=2, *, prime=DEFAULT_PRIME, max_paths=DEFAULT_MAX_PATHS, field="Fp")`
 
 - `digraph`：`FlatDigraph` 或 `HigherOrderDigraph`（自动展平 `D(G)`）。
-- `prime`：素数（>= 2）；合数抛 `ValueError`。默认 `1,000,003`。
+- `field`：`"Fp"`（默认，素域）或 `"Q"`（有理数域，精确特征 0，较慢）。
+- `prime`：`field="Fp"` 时为 [2, 2^64) 内的素数（确定性 Miller–Rabin 校验），默认 `1,000,003`；
+  `field="Q"` 时必须留默认值（否则 `ValueError`）。
 - `max_degree`：计算 `H_0..H_max_degree`，内部构造到 `chain_top=max_degree+1`。
 - `max_paths`：任一维允许路径数预算；超过抛 `ComputationLimitError`。
+- 属性 `field_name`（`"Fp"`/`"Q"`）、`prime`（Q 时为 `None`）、`F`（域对象）。
 - 属性/方法：
   - `paths[n]`、`path_index[n]`：允许 n-路径及索引
   - `omega[n]`：`Ω_n` 的基链（`{path_tuple: coef}`）
@@ -57,38 +60,39 @@
   - `check_boundary_squared()`：校验 `∂(Ω_n) ⊆ Ω_{n-1}` 且 `∂²=0`
   - `dense_boundary_matrix(n)` / `D[n]`：兼容旧接口的惰性稠密坐标矩阵（不建议用于大图）
 
-### `primitive_homology(digraph, max_degree=2, *, prime=DEFAULT_PRIME, max_paths=DEFAULT_MAX_PATHS, with_generators=False) → HomologyResult`
+### `primitive_homology(digraph, max_degree=2, *, prime=DEFAULT_PRIME, max_paths=DEFAULT_MAX_PATHS, with_generators=False, field="Fp") → HomologyResult`
 
-- `HomologyResult` 字段：`betti`、`generators`、`prime`、`max_degree`、`omega_dims`、`path_counts`。
+- `HomologyResult` 字段：`betti`、`generators`、`field`、`prime`（Q 时为 `None`）、`max_degree`、`omega_dims`、`path_counts`。
+- 系数为 Q 时 `generators` 中的系数是精确 `Fraction`；`to_dict()` 将整数输出为 int、非整数输出为精确字符串。
 - `to_dict()` 返回 JSON 友好字典。
 
-### `relative_homology(G, G0, max_degree=2, *, prime=..., max_paths=...) → HomologyResult`
+### `relative_homology(G, G0, max_degree=2, *, prime=..., max_paths=..., field="Fp") → HomologyResult`
 
 `G0` 必须是 `G` 的子高阶交互有向图（否则 `ValueError`）。返回相对 Betti 数
 （`omega_dims` 为商链维数 `dim Ω_n(G) − dim Ω_n(G0)`）。实现使用对的长正合列，
 与定义 6.1 的商复形逐项等价（见验证报告）。
 
-### `induced_chain_map(G, H, mapping, max_degree=2, *, prime=..., max_paths=...) → Dict[int, List[List[int]]]`
+### `induced_chain_map(G, H, mapping, max_degree=2, *, prime=..., max_paths=..., field="Fp") → Dict[int, List[List[Any]]]`
 
 严格同态诱导的链映射矩阵；`{n: 矩阵}`，形状 `dim Ω_n(H) × dim Ω_n(G)`。
 
-### `induced_homology_map(G, H, mapping, degree=1, *, prime=..., max_paths=...) → InducedHomologyMap`
+### `induced_homology_map(G, H, mapping, degree=1, *, prime=..., max_paths=..., field="Fp") → InducedHomologyMap`
 
-字段：`degree`、`matrix`（`β_degree(H) × β_degree(G)`）、`domain_betti`、`codomain_betti`、`prime`。
+字段：`degree`、`matrix`（`β_degree(H) × β_degree(G)`，元素为域元素）、`domain_betti`、`codomain_betti`、`field`、`prime`（Q 时为 `None`）。
 
-### `mayer_vietoris_conditions(G1, G2, max_degree=2, *, prime=..., max_paths=...) → dict`
+### `mayer_vietoris_conditions(G1, G2, max_degree=2, *, prime=..., max_paths=..., field="Fp") → dict`
 
 按引理 6.6 校验：`G = G1 ∪ G2`、`G0 = G1 ∩ G2`，返回
 `{"holds", "path_containment", "surjective", "checked_through_degree", "path_details", "surj_details", "union", "intersection"}`。
 
 ## 3. 骨架过滤持续同调
 
-### `skeleton_persistence(G, degree=1, *, prime=..., max_paths=...) → List[dict]`
+### `skeleton_persistence(G, degree=1, *, prime=..., max_paths=..., field="Fp") → List[dict]`
 
 返回条形码 `[{"degree", "birth", "death" (int 或 None), "multiplicity"}]`。
 区间记号沿用论文：`[birth, death]`，`death=None` 表示存活到最后一层（`∞`）。
 
-### `skeleton_rank_invariant(G, degree=1, *, prime=..., max_paths=...) → Dict[(i,j), int]`
+### `skeleton_rank_invariant(G, degree=1, *, prime=..., max_paths=..., field="Fp") → Dict[(i,j), int]`
 
 秩不变量 `R(i,j)=rank(H_degree(D^i)→H_degree(D^j))`（`i ≤ j`）。
 
@@ -111,15 +115,17 @@
 - `boundary_chain(chain, p)`：对 `{path: coef}` 施加全路径模边界；0-路径边界为 0。
 - `chain_to_vector`、`vector_to_chain`：兼容坐标转换。
 
-## 5. 稀疏有限域模块（`hoi_toolkit.sparse_field`）
+## 5. 稀疏域线性代数模块（`hoi_toolkit.sparse_field`）
 
-不直接在顶层包导出，但为公开文档化的算法模块：
+不直接在顶层包导出，但为公开文档化的算法模块（支持 `F_p` 与 `Q`）：
 
-- `is_prime(n)`（确定性 Miller–Rabin，64 位）、`validate_prime(p)`
-- `clean_vector(vec, p)`、`sparse_rank(vectors, p)`
-- `SparseEchelon(p)`：增量基（`.add(vec)`, `.rank`, `.reduce`, `.contains`）
-- `kernel_of_columns(columns, p)`：列向量矩阵右零空间的一组基
-- `CoordinateSolver(basis_vectors, p)`：`.solve(target)`, `.contains(target)`
+- `is_prime(n)`（确定性 Miller–Rabin，64 位）、`validate_prime(p)`（要求素数且 `< 2^64`）
+- 域对象：`Field`、`PrimeField(p)`、`RationalField()`、`RATIONAL`、`as_field(spec)`
+  （`spec` 可为素数 int、`"Q"`/`"QQ"`、`None` 或域对象）
+- `clean_vector(vec, field)`、`sparse_rank(vectors, field)`
+- `SparseEchelon(field)`：增量基（`.add(vec)`, `.rank`, `.reduce`, `.contains`）
+- `kernel_of_columns(columns, field)`：列向量矩阵右零空间的一组基
+- `CoordinateSolver(basis_vectors, field)`：`.solve(target)`, `.contains(target)`
 
 ## 6. 错误类型
 
@@ -148,6 +154,10 @@ print(primitive_homology(G, max_degree=2).betti)  # {0: 1, 1: 1, 2: 0}
 
 G0 = HigherOrderDigraph(vertices=[0, 1, 2], interactions=[(0, 1), (1, 2), (0, (1, 2))])
 print(relative_homology(G, G0, max_degree=2).betti)  # {0: 0, 1: 1, 2: 0}
+
+# 精确有理数域 Q（特征 0）
+print(primitive_homology(G, max_degree=2, field="Q").betti)  # {0: 1, 1: 1, 2: 0}
+print(primitive_homology(G, max_degree=2, field="Q").to_dict()["field"])  # "Q"
 
 H = example_7_2()
 bars = skeleton_persistence(H, degree=1)

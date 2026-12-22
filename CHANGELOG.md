@@ -3,6 +3,30 @@
 All notable changes to `hoi-toolkit` are documented here. This project uses semantic
 versioning for its public API (`0.x` minor releases may still refine new modules).
 
+## 0.6.0 — 2026-12-22
+
+### Added
+- **Exact rational coefficient field `Q`** in addition to `F_p`: all homology APIs
+  (`PrimitivePathComplex`, `primitive_homology`, `relative_homology`,
+  `induced_chain_map`, `induced_homology_map`, `mayer_vietoris_conditions`,
+  `skeleton_rank_invariant`, `skeleton_persistence`) accept `field="Q"`, using
+  `fractions.Fraction` arithmetic in the same sparse engine. `HomologyResult` and
+  `InducedHomologyMap` record `field` (and `prime=None` for `Q`); JSON conversion
+  preserves exact rational coefficients. `F_p` remains the default fast path.
+- Generic field abstraction in `sparse_field.py` (`Field`, `PrimeField`,
+  `RationalField`, `RATIONAL`, `as_field`); `validate_prime` now restricts to
+  `[2, 2^64)` so Miller–Rabin determinism is guaranteed.
+- CLI: `primitive --field Q`; `primitive --hyperedges FILE` with `--sign-mode`,
+  `--min-weight`, `--bracketing` to go directly from hyperedge JSON to homology.
+- Validation additions: rational field algebra vs Fraction dense RREF; Q-mode
+  homology/relative/persistence/induced-map tests; dense persistence rank-invariant
+  reference (36 cases); functoriality check `g_* f_* = Id` on graphs with extra
+  components; CLI end-to-end tests (`tests/test_cli.py`).
+
+### Fixed
+- `boundary_chain` and all chain vector helpers now work over either coefficient
+  domain without assuming integer residues.
+
 ## 0.5.0 — 2026-12-22
 
 ### Changed

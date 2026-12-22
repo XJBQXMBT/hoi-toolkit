@@ -31,21 +31,41 @@ export PYTHONPATH=/path/to/hoi_toolkit_repo
 
 要求 Python ≥ 3.8，**无第三方依赖**。
 
-## 0.5 更新：精确稀疏引擎、验证套件与可发表材料
+## 0.6 更新：精确有理数域 Q、超边 CLI 与独立持续验证
+
+0.6 补齐了“高要求研究使用”的最后一组关键能力：
+
+- **系数域可选 `Q`（精确特征 0）**：所有同调 API（`PrimitivePathComplex`、
+  `primitive_homology`、`relative_homology`、`induced_chain_map`、`induced_homology_map`、
+  `mayer_vietoris_conditions`、`skeleton_rank_invariant`、`skeleton_persistence`）
+  新增 `field="Q"`，使用 `fractions.Fraction` 走同一稀疏精确引擎；默认 `F_p` 保持高性能。
+  `HomologyResult.field` / `.prime` 与 JSON 输出会标明域；`Q` 模式适合小/中等规模及核对
+  小素数挠元影响。`sparse_field.py` 现在提供通用 `Field`/`PrimeField`/`RationalField` 抽象。
+- **超边 JSON 直接进 CLI**：`python -m hoi_toolkit primitive --hyperedges edges.json`
+  支持 `--sign-mode`、`--min-weight`、`--bracketing`，无需手写转换脚本；`--field Q` 也可用。
+- **更深的独立验证**：
+  - 稠密参考新增“按定义计算的持续秩不变量 `R(i,j)`”，与稀疏实现 36 个案例 **0 差异**；
+  - 有理数域线性代数与 `Fraction` 稠密 RREF 60 个随机矩阵 0 差异；`Q` 模式全链路测试；
+  - 诱导同调映射函子性验证（含额外连通分量的图 `G⊂H`，验证 `g_* f_* = Id`）；
+  - CLI 端到端测试（JSON 输出、超边输入、Q 域、非法素数/参数冲突拒绝）。
+- 当前测试总数 **85 项**（`test_correctness` 28 + `test_toolkit` 6 + `test_higher_order` 21 +
+  `test_validation` 20 + `test_sparse_field` 6 + `test_simulated_end_to_end` 1 + `test_cli` 3）。
+
+## 0.5 更新：精确稀疏引擎、验证套件与可发表材料（历史）
 
 0.5 是一次**正确性与工程化升级**，不是新增示例：
 
 - **稀疏精确 `F_p` 线性代数**（`hoi_toolkit/sparse_field.py`）：`Ω_n` 按线性核构造，
   增量阶梯基/核/坐标求解全部稀疏精确，零浮点误差。旧的稠密实现在约 10 节点、边概率
-  0.5、`max_degree=2` 的图上会卡死（>5 分钟），0.5 在同一实例约 **0.004 s**；
-  200 节点、806 边的随机图 degree-2 同调约 **0.05 s**（见 `benchmarks/results.json`）。
+  0.5、`max_degree=2` 的图上会卡死（>5 分钟），0.5 在同一实例约 **0.006 s**；
+  200 节点、806 边的随机图 degree-2 同调约 **0.04 s**（见 `benchmarks/results.json`）。
 - **输入与数值校验加固**：素域特征做确定性 Miller–Rabin 素数检验（拒绝合数）；
   `FlatDigraph` 拒绝重复顶点、对重复边去重；0-路径边界定义为 0；`from_terms` 确定性排序；
   新增 `HigherOrderDigraph.from_dict` JSON 往返。
 - **持续同调可验证性**：新增 `skeleton_rank_invariant` 与 `barcode_rank_invariant`，
   条形码与秩不变量可互相重建校验；相对同调改用对的长正合列（与定义 6.1 商复形对照验证）。
 - **验证套件**：新增独立稠密参考实现 `tests/dense_reference.py`、`tests/test_sparse_field.py`
-  （5 项）与 `tests/test_validation.py`（17 项）。全部 78 项测试通过；其中与独立稠密参考
+  （5 项）与 `tests/test_validation.py`（17 项）；0.5 时为 78 项，0.6 扩至 85 项。其中与独立稠密参考
   70 图 0 差异、30 对相对同调 0 差异；与外部 MIT 实现 Path Homology Exact 的 H1 交叉校验
   **228 例 0 差异**。
 - **多体超边编码**：`hyperedges_to_higher_order_digraph` 支持任意长度 tail，显式提供
@@ -138,13 +158,13 @@ format_barcode(skeleton_persistence(H, degree=1))  # { [1,∞], [2,∞]x2 }
 - **同伦与映射**：盒积 `G⊠I_n`、单步 H-同伦见证、严格同态诱导的链映射与同调映射矩阵（可逐项比较 H-同伦不变性 `f_*=g_*`）。
 - **Mayer–Vietoris / 切除**：`mayer_vietoris_conditions` 在有限次数内自动验证 `G1∪G2` 的路径包含条件与 `d_p` 满射（例 6.9 验证通过）；相对同调 + 切除例 `H_1(G,G2)≅H_1(G1,W)` 两个值相等。
 - **模拟数据端到端**：`examples/simulated_end_to_end.py` —— 已知 4 物种含 2 阶交互的 ODE 真值 → 合成 80 个单元含噪时间序列 → `analyze` 估计 → 超边编码为 HOI 有向图 → 原始同调与条形码。实测恢复 6/6 条超边（精确率=召回率=1.00），真值与估计同为 `β={0:1,1:1,2:0}`、`H1={[1,∞]}`。
-- **PNAS 三菌实数据**：`experiments/pnas_bacteria/`（先 `run_estimation.py` 缓存 100 株估计，再 `analyze_hoi.py` 汇总）；结果见 `pnas_hoi_report.md`。100 株 × 3 套符号网络（非零/正/负）共 300 张 HOI 图，同调+持续条形码 0.25 s 算完（平均 <1 ms/图）；正效应网络 39% 的菌株 `β1>0`，负效应 27%，混合稠密网络 99% 的菌株 `β1=0`（高阶层把圈填掉）。这是目前唯一的真实数据实跑，但只有 3 个基础物种、权重/符号由估计器给出，结论受估计质量与超边→HOI 编码约定影响。
+- **PNAS 三菌实数据**：`experiments/pnas_bacteria/`（先 `run_estimation.py` 缓存 100 株估计，再 `analyze_hoi.py` 汇总）；结果见 `pnas_hoi_report.md`。100 株 × 3 套符号网络（非零/正/负）共 300 张 HOI 图，同调+持续条形码 约 0.2 s 算完（平均 <1 ms/图）；正效应网络 39% 的菌株 `β1>0`，负效应 27%，混合稠密网络 99% 的菌株 `β1=0`（高阶层把圈填掉）。这是目前唯一的真实数据实跑，但只有 3 个基础物种、权重/符号由估计器给出，结论受估计质量与超边→HOI 编码约定影响。
 - **独立交叉校验**：与独立项目 `Path Homology Exact`（MIT，非正则 H1，Q/F_p）对随机有向图 **228 个案例**（3 个素数域）逐一比对 `β1`，**0 差异**（`experiments/crosscheck_path_homology_exact.py`）。
 
 **数值实现要点（不是朴素筛选）**
 
 1. `Ω_n = {u ∈ A_n | ∂u ∈ A_{n-1}}` 是线性条件：实现把 `∂` 投影到非法 `(n-1)`-路径坐标上求**核**，允许若干路径的非法面相互抵消；不是逐条路径筛选。核由稀疏增量消元直接求出（`sparse_field.kernel_of_columns`）。
-2. 系数在素域 `F_p` 上精确计算（默认 `p=1000003`），无浮点误差；`prime` 必须为素数（确定性 Miller–Rabin 校验），`prime=2` 等均可。注意小素数可能因挠元得到与特征 0 不同的 Betti 数。
+2. 系数默认在素域 `F_p` 上精确计算（`p=1000003`，确定性 Miller–Rabin 校验素数），无浮点误差；也支持 `field="Q"` 精确有理数计算（较慢，适合小/中规模与挠元核对）。小素数 `F_p` 可能因挠元得到与 `Q` 不同的 Betti 数。
 3. 路径枚举按维数设预算 `max_paths`（默认 200000），超限抛 `ComputationLimitError`，不静默截断。
 4. `skeleton_persistence` 用各层 `H_k(D^(p)) → H_k(D^(q))` 的秩不变量分解条形码，包含孤立交互顶点在低层“出生”的情形（例 7.2 的 `[1,2]×2`）；`skeleton_rank_invariant` 与 `barcode_rank_invariant` 可反向重建校验。
 5. 相对同调由对的长正合列计算：`β_n(G,G0)=β_n(G)+β_{n-1}(G0)−r_n−r_{n-1}`，`r_n=rank(H_n(G0)→H_n(G))`；与定义 6.1 的直接商复形在 30 对随机子对象上逐项一致。
@@ -157,6 +177,8 @@ python -m hoi_toolkit primitive --demo 6.2 --max-degree 2
 python -m hoi_toolkit primitive --demo 7.2 --max-degree 2
 python -m hoi_toolkit primitive --graph graph.json --max-degree 3 --prime 1000003 \
     --barcode-degree 1 --json out.json
+python -m hoi_toolkit primitive --hyperedges edges.json --sign-mode pos --max-degree 2 --json out.json
+python -m hoi_toolkit primitive --demo 3.5 --field Q --max-degree 2
 ```
 
 `graph.json` 两种写法都可以：
@@ -167,7 +189,7 @@ python -m hoi_toolkit primitive --graph graph.json --max-degree 3 --prime 100000
 
 或直接一个交互列表 `[[0, 1], [1, 2], [0, [1, 2]]]`（基础顶点自动收集）。
 
-**边界说明**：`Ω_n` 的维数随有向路径数增长，当前为有限维截断计算（需给 `max_degree`，并受 `max_paths` 预算保护）；系数域支持素域 `F_p`，不直接支持有理数/整数（见 `docs/validation_report.md` 第 6 节）。论文未给出的 Künneth 公式、Eilenberg–Steenrod 公理验证、多步同伦搜索、相对生成元不在本实现范围内。0.2 的估计/IntComplex 接口保持不变。完整 API 见 [`docs/api_reference.md`](docs/api_reference.md)。
+**边界说明**：`Ω_n` 的维数随有向路径数增长，当前为有限维截断计算（需给 `max_degree`，并受 `max_paths` 预算保护）；系数域支持素域 `F_p` 与精确有理数域 `Q`（`field="Q"`；不支持其它系数环/有限扩域，见 `docs/validation_report.md` 第 6 节）。论文未给出的 Künneth 公式、Eilenberg–Steenrod 公理验证、多步同伦搜索、相对生成元不在本实现范围内。0.2 的估计/IntComplex 接口保持不变。完整 API 见 [`docs/api_reference.md`](docs/api_reference.md)。
 
 ## 快速开始（高阶超网络估计）
 
@@ -237,16 +259,17 @@ GLMY 路径同调通过内嵌 [PathHomFast](https://github.com/WeilabMSU/PathHom
 ## 验证
 
 ```bash
-python tests/test_sparse_field.py   # 稀疏 F_p 线性代数（5 项）
-python tests/test_validation.py     # 独立稠密参考 + 代数不变量 + 持续一致性（17 项）
+python tests/test_sparse_field.py   # 稀疏 F_p/Q 线性代数（6 项）
+python tests/test_validation.py     # 独立稠密参考 + 代数不变量 + 持续/Q 一致性（20 项）
 python tests/test_higher_order.py   # 高阶交互有向图 + 原始 GLMY 同调（21 项）
+python tests/test_cli.py            # CLI 端到端（3 项）
 python tests/test_simulated_end_to_end.py  # 模拟数据端到端（1 项）
 python tests/test_correctness.py    # 原有估计/拓扑（28 项）
 python tests/test_toolkit.py        # 旧接口冒烟（6 项）
 # 或：python -m pytest -q
 ```
 
-全部 **78 项**测试通过；详细验证矩阵、对照与复现命令见
+全部 **85 项**测试通过；详细验证矩阵、对照与复现命令见
 [`docs/validation_report.md`](docs/validation_report.md)。要点：
 
 - 独立稠密参考实现（`tests/dense_reference.py`，不使用稀疏引擎）：70 个随机有向图，
@@ -258,7 +281,7 @@ python tests/test_toolkit.py        # 旧接口冒烟（6 项）
   链映射交换关系、H-同伦不变性、Mayer–Vietoris 条件（含反例拒绝）、
   条形码 ↔ 秩不变量互相重建；
 - 性能基准：`python benchmarks/run_benchmarks.py --out benchmarks/results.json`
-  （200 节点稀疏图 degree-2 同调约 0.05 s；稠密 10 节点约 0.004 s）。
+  （200 节点稀疏图 degree-2 同调约 0.04 s；稠密 10 节点约 0.006 s）。
 
 每一层都用**已知答案**检验，不靠"看起来合理"：
 
@@ -295,9 +318,9 @@ python examples/figure_roundtrip.py  # 已知超图 → 数据 → 盲估 → �
 
 | 项 | 状态 |
 |---|---|
-| API | `0.5.x` 新模块仍可能微调；0.2 原有接口保持兼容 |
-| 测试覆盖 | 全部 78 项；`six.py`/`fourway.py`/`triad.py`/`six_fit.py` 未纳入测试 |
-| 系数域 | 仅支持素数域 `F_p`（默认 `p=1000003`）；不直接支持 Q/Z；小素数可能受扭元影响 |
+| API | `0.6.x` 新模块仍可能微调；0.2 原有接口保持兼容 |
+| 测试覆盖 | 全部 85 项；`six.py`/`fourway.py`/`triad.py`/`six_fit.py` 未纳入测试 |
+| 系数域 | `F_p`（默认 `p=1000003`，快）与 `Q`（精确特征 0，较慢）可选；不支持 Z/其它域/环；小素数可能受扭元影响 |
 | 性能 | 同调计算瓶颈是允许路径数（随次数/度数指数增长）；默认预算 200,000 条/维；旧版估计器仍是纯 Python，物种 > 8 或 `max_factors=3` 明显变慢 |
 | 同伦/相对 | 提供单步 H-同伦见证与诱导映射；不提供多步同伦搜索；相对同调只返回 Betti 数，不返回代表闭链 |
 | 平台 | 在 Windows + CPython 3.13 验证；CI 配置覆盖 Python 3.8–3.13（Linux） |

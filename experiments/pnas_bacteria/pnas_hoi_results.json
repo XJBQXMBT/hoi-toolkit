@@ -7,7 +7,7 @@
   "S"
  ],
  "encoding": "2-body tail→head as 1-order (tail,head); 3-body sorted(a,b)→h as 2-order ((a,b),h) with auto-closed 1-order (a,b)",
- "analysis_seconds": 0.25,
+ "analysis_seconds": 0.21,
  "strain_mode_summary": {
   "mixed": {
    "n": 100,
@@ -28,7 +28,7 @@
     "2": 100
    },
    "mean_interactions": 8.5,
-   "mean_elapsed_ms": 1.06
+   "mean_elapsed_ms": 0.93
   },
   "pos": {
    "n": 100,
@@ -51,7 +51,7 @@
     "2": 82
    },
    "mean_interactions": 4.57,
-   "mean_elapsed_ms": 0.62
+   "mean_elapsed_ms": 0.46
   },
   "neg": {
    "n": 100,
@@ -73,7 +73,7 @@
     "2": 93
    },
    "mean_interactions": 5.28,
-   "mean_elapsed_ms": 0.69
+   "mean_elapsed_ms": 0.53
   }
  },
  "consensus": {
@@ -280,7 +280,7 @@
     "barcode_h1": [],
     "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
     "barcode_h1_str": "{  }",
-    "elapsed_ms": 1.42,
+    "elapsed_ms": 0.98,
     "description": "全部 9 类超边，多数符号",
     "edges_used": [
      "E→P",
@@ -332,7 +332,7 @@
     "barcode_h1": [],
     "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
     "barcode_h1_str": "{  }",
-    "elapsed_ms": 0.28,
+    "elapsed_ms": 0.17,
     "description": "多数符号为正的超边",
     "edges_used": [
      "P→E",
@@ -383,7 +383,7 @@
     "barcode_h1": [],
     "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
     "barcode_h1_str": "{  }",
-    "elapsed_ms": 0.85,
+    "elapsed_ms": 0.72,
     "description": "多数符号为负的超边",
     "edges_used": [
      "E→P",
@@ -439,7 +439,7 @@
     "barcode_h1": [],
     "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
     "barcode_h1_str": "{  }",
-    "elapsed_ms": 0.61,
+    "elapsed_ms": 0.43,
     "description": "平均标准化权重前 4 类超边（多数符号）",
     "edges_used": [
      "E→S",
@@ -492,7 +492,7 @@
     "barcode_h1": [],
     "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
     "barcode_h1_str": "{  }",
-    "elapsed_ms": 0.65,
+    "elapsed_ms": 0.51,
     "description": "平均标准化权重前 5 类超边（多数符号）",
     "edges_used": [
      "E→S",
@@ -546,7 +546,7 @@
     "barcode_h1": [],
     "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
     "barcode_h1_str": "{  }",
-    "elapsed_ms": 0.72,
+    "elapsed_ms": 0.99,
     "description": "平均标准化权重前 6 类超边（多数符号）",
     "edges_used": [
      "E→S",
@@ -601,7 +601,7 @@
     "barcode_h1": [],
     "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
     "barcode_h1_str": "{  }",
-    "elapsed_ms": 0.92,
+    "elapsed_ms": 0.62,
     "description": "平均标准化权重前 7 类超边（多数符号）",
     "edges_used": [
      "E→S",
@@ -657,7 +657,7 @@
     "barcode_h1": [],
     "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
     "barcode_h1_str": "{  }",
-    "elapsed_ms": 0.91,
+    "elapsed_ms": 0.88,
     "description": "平均标准化权重前 8 类超边（多数符号）",
     "edges_used": [
      "E→S",
@@ -721,7 +721,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.22
+     "elapsed_ms": 1.17
     },
     "pos": {
      "order": 1,
@@ -768,7 +768,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.38
+     "elapsed_ms": 0.3
     },
     "neg": {
      "order": 2,
@@ -814,7 +814,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.65
+     "elapsed_ms": 0.52
     }
    }
   },
@@ -866,7 +866,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 0.86
     },
     "pos": {
      "order": 1,
@@ -906,7 +906,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.28
+     "elapsed_ms": 0.18
     },
     "neg": {
      "order": 2,
@@ -952,7 +952,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.7
+     "elapsed_ms": 0.59
     }
    }
   },
@@ -1004,7 +1004,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.06
+     "elapsed_ms": 0.96
     },
     "pos": {
      "order": 2,
@@ -1050,7 +1050,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.62
+     "elapsed_ms": 0.48
     },
     "neg": {
      "order": 2,
@@ -1148,7 +1148,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 0.72
     },
     "pos": {
      "order": 2,
@@ -1201,7 +1201,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.61
+     "elapsed_ms": 0.44
     },
     "neg": {
      "order": 2,
@@ -1247,7 +1247,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.59
+     "elapsed_ms": 0.43
     }
    }
   },
@@ -1299,7 +1299,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.93
+     "elapsed_ms": 0.87
     },
     "pos": {
      "order": 1,
@@ -1339,7 +1339,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.37
+     "elapsed_ms": 0.44
     },
     "neg": {
      "order": 2,
@@ -1385,7 +1385,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.76
+     "elapsed_ms": 0.42
     }
    }
   },
@@ -1437,7 +1437,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.93
+     "elapsed_ms": 0.87
     },
     "pos": {
      "order": 1,
@@ -1477,7 +1477,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.27
+     "elapsed_ms": 0.17
     },
     "neg": {
      "order": 2,
@@ -1523,7 +1523,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.67
+     "elapsed_ms": 0.5
     }
    }
   },
@@ -1575,7 +1575,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.96
+     "elapsed_ms": 0.94
     },
     "pos": {
      "order": 2,
@@ -1628,7 +1628,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.79
+     "elapsed_ms": 0.68
     },
     "neg": {
      "order": 2,
@@ -1674,7 +1674,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.63
+     "elapsed_ms": 0.51
     }
    }
   },
@@ -1726,7 +1726,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.67
+     "elapsed_ms": 0.57
     },
     "pos": {
      "order": 1,
@@ -1773,7 +1773,7 @@
      ],
      "barcode_h0_str": "{ [0,∞]x2, [0,1] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.29
+     "elapsed_ms": 0.18
     },
     "neg": {
      "order": 2,
@@ -1819,7 +1819,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.6
+     "elapsed_ms": 0.44
     }
    }
   },
@@ -1871,7 +1871,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.7
+     "elapsed_ms": 0.73
     },
     "pos": {
      "order": 2,
@@ -1917,7 +1917,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.68
+     "elapsed_ms": 0.3
     },
     "neg": {
      "order": 2,
@@ -1970,7 +1970,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.61
+     "elapsed_ms": 0.46
     }
    }
   },
@@ -2022,7 +2022,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.97
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 1,
@@ -2069,7 +2069,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.31
+     "elapsed_ms": 0.21
     },
     "neg": {
      "order": 2,
@@ -2115,7 +2115,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.8
+     "elapsed_ms": 0.7
     }
    }
   },
@@ -2167,7 +2167,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.19
+     "elapsed_ms": 1.08
     },
     "pos": {
      "order": 2,
@@ -2213,7 +2213,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.59
+     "elapsed_ms": 0.45
     },
     "neg": {
      "order": 2,
@@ -2259,7 +2259,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.74
+     "elapsed_ms": 0.64
     }
    }
   },
@@ -2311,7 +2311,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.99
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 1,
@@ -2351,7 +2351,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.44
+     "elapsed_ms": 0.38
     },
     "neg": {
      "order": 2,
@@ -2397,7 +2397,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.66
+     "elapsed_ms": 0.51
     }
    }
   },
@@ -2449,7 +2449,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.03
+     "elapsed_ms": 0.71
     },
     "pos": {
      "order": 2,
@@ -2502,7 +2502,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.72
+     "elapsed_ms": 0.57
     },
     "neg": {
      "order": 1,
@@ -2542,7 +2542,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.32
+     "elapsed_ms": 0.17
     }
    }
   },
@@ -2594,7 +2594,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.93
+     "elapsed_ms": 0.72
     },
     "pos": {
      "order": 2,
@@ -2647,7 +2647,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.66
+     "elapsed_ms": 0.64
     },
     "neg": {
      "order": 2,
@@ -2693,7 +2693,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.82
+     "elapsed_ms": 0.42
     }
    }
   },
@@ -2745,7 +2745,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.0
+     "elapsed_ms": 0.91
     },
     "pos": {
      "order": 2,
@@ -2791,7 +2791,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.52
+     "elapsed_ms": 0.34
     },
     "neg": {
      "order": 2,
@@ -2837,7 +2837,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.9
+     "elapsed_ms": 0.79
     }
    }
   },
@@ -2889,7 +2889,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.05
+     "elapsed_ms": 1.12
     },
     "pos": {
      "order": 2,
@@ -2942,7 +2942,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.87
+     "elapsed_ms": 0.48
     },
     "neg": {
      "order": 2,
@@ -2988,7 +2988,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.69
+     "elapsed_ms": 0.51
     }
    }
   },
@@ -3040,7 +3040,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.69
+     "elapsed_ms": 0.56
     },
     "pos": {
      "order": 2,
@@ -3093,7 +3093,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.51
+     "elapsed_ms": 0.37
     },
     "neg": {
      "order": 2,
@@ -3139,7 +3139,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.54
+     "elapsed_ms": 0.62
     }
    }
   },
@@ -3191,7 +3191,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.5
+     "elapsed_ms": 0.92
     },
     "pos": {
      "order": 2,
@@ -3244,7 +3244,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.6
+     "elapsed_ms": 0.46
     },
     "neg": {
      "order": 2,
@@ -3297,7 +3297,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.58
+     "elapsed_ms": 0.44
     }
    }
   },
@@ -3349,7 +3349,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 0.94
     },
     "pos": {
      "order": 2,
@@ -3402,7 +3402,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.67
+     "elapsed_ms": 1.03
     },
     "neg": {
      "order": 2,
@@ -3448,7 +3448,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.88
+     "elapsed_ms": 0.57
     }
    }
   },
@@ -3500,7 +3500,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.82
+     "elapsed_ms": 0.71
     },
     "pos": {
      "order": 2,
@@ -3553,7 +3553,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.67
+     "elapsed_ms": 0.57
     },
     "neg": {
      "order": 1,
@@ -3593,7 +3593,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.28
+     "elapsed_ms": 0.2
     }
    }
   },
@@ -3645,7 +3645,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.93
+     "elapsed_ms": 1.1
     },
     "pos": {
      "order": 2,
@@ -3691,7 +3691,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.5
+     "elapsed_ms": 0.38
     },
     "neg": {
      "order": 2,
@@ -3737,7 +3737,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.72
+     "elapsed_ms": 0.73
     }
    }
   },
@@ -3789,7 +3789,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.99
+     "elapsed_ms": 1.21
     },
     "pos": {
      "order": 2,
@@ -3842,7 +3842,7 @@
      ],
      "barcode_h0_str": "{ [0,∞]x2, [0,1], [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.48
+     "elapsed_ms": 0.32
     },
     "neg": {
      "order": 2,
@@ -3895,7 +3895,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.65
+     "elapsed_ms": 0.75
     }
    }
   },
@@ -3947,7 +3947,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.15
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -4000,7 +4000,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.63
+     "elapsed_ms": 0.5
     },
     "neg": {
      "order": 2,
@@ -4053,7 +4053,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.49
+     "elapsed_ms": 0.38
     }
    }
   },
@@ -4105,7 +4105,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.87
+     "elapsed_ms": 0.84
     },
     "pos": {
      "order": 2,
@@ -4151,7 +4151,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.7
+     "elapsed_ms": 0.83
     },
     "neg": {
      "order": 1,
@@ -4191,7 +4191,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞]x2, [0,1] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.22
+     "elapsed_ms": 0.13
     }
    }
   },
@@ -4250,7 +4250,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.75
+     "elapsed_ms": 0.44
     },
     "pos": {
      "order": 1,
@@ -4290,7 +4290,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.27
+     "elapsed_ms": 0.17
     },
     "neg": {
      "order": 2,
@@ -4336,7 +4336,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.5
+     "elapsed_ms": 0.35
     }
    }
   },
@@ -4388,7 +4388,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.96
+     "elapsed_ms": 0.92
     },
     "pos": {
      "order": 2,
@@ -4441,7 +4441,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.63
+     "elapsed_ms": 0.7
     },
     "neg": {
      "order": 2,
@@ -4494,7 +4494,7 @@
      ],
      "barcode_h0_str": "{ [0,∞]x2, [0,1], [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.46
+     "elapsed_ms": 0.31
     }
    }
   },
@@ -4546,7 +4546,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.48
+     "elapsed_ms": 0.92
     },
     "pos": {
      "order": 2,
@@ -4599,7 +4599,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.88
+     "elapsed_ms": 0.48
     },
     "neg": {
      "order": 2,
@@ -4652,7 +4652,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.67
+     "elapsed_ms": 0.44
     }
    }
   },
@@ -4704,7 +4704,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.84
+     "elapsed_ms": 0.71
     },
     "pos": {
      "order": 2,
@@ -4750,7 +4750,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.51
+     "elapsed_ms": 0.85
     },
     "neg": {
      "order": 2,
@@ -4803,7 +4803,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.89
+     "elapsed_ms": 0.63
     }
    }
   },
@@ -4855,7 +4855,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.03
+     "elapsed_ms": 0.9
     },
     "pos": {
      "order": 2,
@@ -4901,7 +4901,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.49
+     "elapsed_ms": 0.29
     },
     "neg": {
      "order": 2,
@@ -4947,7 +4947,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.97
+     "elapsed_ms": 1.01
     }
    }
   },
@@ -4999,7 +4999,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.01
+     "elapsed_ms": 1.16
     },
     "pos": {
      "order": 2,
@@ -5045,7 +5045,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.95
+     "elapsed_ms": 0.47
     },
     "neg": {
      "order": 2,
@@ -5098,7 +5098,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.59
+     "elapsed_ms": 0.43
     }
    }
   },
@@ -5150,7 +5150,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.04
+     "elapsed_ms": 0.98
     },
     "pos": {
      "order": 2,
@@ -5196,7 +5196,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.48
+     "elapsed_ms": 0.3
     },
     "neg": {
      "order": 2,
@@ -5242,7 +5242,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.96
+     "elapsed_ms": 0.82
     }
    }
   },
@@ -5294,7 +5294,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.12
+     "elapsed_ms": 0.71
     },
     "pos": {
      "order": 2,
@@ -5347,7 +5347,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.62
+     "elapsed_ms": 0.43
     },
     "neg": {
      "order": 2,
@@ -5393,7 +5393,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.5
+     "elapsed_ms": 0.35
     }
    }
   },
@@ -5445,7 +5445,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.85
+     "elapsed_ms": 0.71
     },
     "pos": {
      "order": 2,
@@ -5491,7 +5491,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.53
+     "elapsed_ms": 0.52
     },
     "neg": {
      "order": 2,
@@ -5537,7 +5537,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.82
+     "elapsed_ms": 1.17
     }
    }
   },
@@ -5589,7 +5589,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.82
+     "elapsed_ms": 1.01
     },
     "pos": {
      "order": 2,
@@ -5635,7 +5635,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.8
+     "elapsed_ms": 0.65
     },
     "neg": {
      "order": 2,
@@ -5688,7 +5688,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.58
+     "elapsed_ms": 0.37
     }
    }
   },
@@ -5740,7 +5740,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.05
+     "elapsed_ms": 1.17
     },
     "pos": {
      "order": 2,
@@ -5786,7 +5786,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.01
+     "elapsed_ms": 0.46
     },
     "neg": {
      "order": 2,
@@ -5832,7 +5832,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.63
+     "elapsed_ms": 0.42
     }
    }
   },
@@ -5884,7 +5884,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 0.88
     },
     "pos": {
      "order": 2,
@@ -5930,7 +5930,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.48
+     "elapsed_ms": 0.31
     },
     "neg": {
      "order": 2,
@@ -5976,7 +5976,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.73
+     "elapsed_ms": 0.75
     }
    }
   },
@@ -6028,7 +6028,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.5
+     "elapsed_ms": 1.61
     },
     "pos": {
      "order": 2,
@@ -6074,7 +6074,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.91
+     "elapsed_ms": 0.54
     },
     "neg": {
      "order": 2,
@@ -6120,7 +6120,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.24
+     "elapsed_ms": 0.69
     }
    }
   },
@@ -6172,7 +6172,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.33
+     "elapsed_ms": 0.71
     },
     "pos": {
      "order": 2,
@@ -6218,7 +6218,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞]x2, [0,1], [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.63
+     "elapsed_ms": 0.26
     },
     "neg": {
      "order": 2,
@@ -6264,7 +6264,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.9
+     "elapsed_ms": 0.65
     }
    }
   },
@@ -6316,7 +6316,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.35
+     "elapsed_ms": 0.69
     },
     "pos": {
      "order": 2,
@@ -6362,7 +6362,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.12
+     "elapsed_ms": 0.62
     },
     "neg": {
      "order": 2,
@@ -6408,7 +6408,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.48
+     "elapsed_ms": 0.28
     }
    }
   },
@@ -6460,7 +6460,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.96
+     "elapsed_ms": 1.19
     },
     "pos": {
      "order": 2,
@@ -6506,7 +6506,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.04
+     "elapsed_ms": 0.58
     },
     "neg": {
      "order": 2,
@@ -6559,7 +6559,7 @@
      ],
      "barcode_h0_str": "{ [0,∞]x2, [0,1], [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.77
+     "elapsed_ms": 0.32
     }
    }
   },
@@ -6611,7 +6611,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.69
+     "elapsed_ms": 0.57
     },
     "pos": {
      "order": 1,
@@ -6651,7 +6651,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.28
+     "elapsed_ms": 0.17
     },
     "neg": {
      "order": 2,
@@ -6704,7 +6704,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.6
+     "elapsed_ms": 0.46
     }
    }
   },
@@ -6756,7 +6756,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.04
+     "elapsed_ms": 1.16
     },
     "pos": {
      "order": 2,
@@ -6809,7 +6809,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.62
+     "elapsed_ms": 0.52
     },
     "neg": {
      "order": 2,
@@ -6855,7 +6855,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.65
+     "elapsed_ms": 0.31
     }
    }
   },
@@ -6907,7 +6907,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.97
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -6953,7 +6953,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.54
+     "elapsed_ms": 0.44
     },
     "neg": {
      "order": 2,
@@ -6999,7 +6999,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.69
+     "elapsed_ms": 0.54
     }
    }
   },
@@ -7051,7 +7051,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.14
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -7104,7 +7104,7 @@
      ],
      "barcode_h0_str": "{ [0,∞]x2, [0,1], [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.46
+     "elapsed_ms": 0.32
     },
     "neg": {
      "order": 2,
@@ -7157,7 +7157,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.83
+     "elapsed_ms": 0.61
     }
    }
   },
@@ -7255,7 +7255,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.18
+     "elapsed_ms": 1.09
     },
     "neg": {
      "order": 2,
@@ -7301,7 +7301,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.59
+     "elapsed_ms": 0.42
     }
    }
   },
@@ -7353,7 +7353,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.29
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -7399,7 +7399,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.63
+     "elapsed_ms": 0.51
     },
     "neg": {
      "order": 2,
@@ -7445,7 +7445,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.48
+     "elapsed_ms": 0.37
     }
    }
   },
@@ -7497,7 +7497,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.88
+     "elapsed_ms": 1.06
     },
     "pos": {
      "order": 2,
@@ -7543,7 +7543,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.57
+     "elapsed_ms": 0.47
     },
     "neg": {
      "order": 2,
@@ -7589,7 +7589,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.68
+     "elapsed_ms": 0.35
     }
    }
   },
@@ -7641,7 +7641,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.94
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -7694,7 +7694,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.58
+     "elapsed_ms": 0.43
     },
     "neg": {
      "order": 2,
@@ -7747,7 +7747,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.52
+     "elapsed_ms": 0.36
     }
    }
   },
@@ -7799,7 +7799,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.96
+     "elapsed_ms": 1.13
     },
     "pos": {
      "order": 2,
@@ -7852,7 +7852,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.72
+     "elapsed_ms": 0.36
     },
     "neg": {
      "order": 2,
@@ -7905,7 +7905,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.62
+     "elapsed_ms": 0.52
     }
    }
   },
@@ -7957,7 +7957,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.96
+     "elapsed_ms": 0.92
     },
     "pos": {
      "order": 2,
@@ -8003,7 +8003,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.72
+     "elapsed_ms": 0.84
     },
     "neg": {
      "order": 2,
@@ -8049,7 +8049,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.42
+     "elapsed_ms": 0.3
     }
    }
   },
@@ -8101,7 +8101,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.2
+     "elapsed_ms": 0.94
     },
     "pos": {
      "order": 2,
@@ -8154,7 +8154,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.6
+     "elapsed_ms": 0.45
     },
     "neg": {
      "order": 2,
@@ -8200,7 +8200,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.68
+     "elapsed_ms": 0.52
     }
    }
   },
@@ -8252,7 +8252,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.99
+     "elapsed_ms": 1.16
     },
     "pos": {
      "order": 2,
@@ -8298,7 +8298,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.64
+     "elapsed_ms": 0.51
     },
     "neg": {
      "order": 2,
@@ -8344,7 +8344,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.87
+     "elapsed_ms": 0.57
     }
    }
   },
@@ -8396,7 +8396,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.95
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -8442,7 +8442,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.9
+     "elapsed_ms": 0.87
     },
     "neg": {
      "order": 2,
@@ -8488,7 +8488,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.5
+     "elapsed_ms": 0.58
     }
    }
   },
@@ -8540,7 +8540,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.8
+     "elapsed_ms": 0.71
     },
     "pos": {
      "order": 2,
@@ -8586,7 +8586,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.89
+     "elapsed_ms": 0.55
     },
     "neg": {
      "order": 2,
@@ -8632,7 +8632,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.52
+     "elapsed_ms": 0.38
     }
    }
   },
@@ -8684,7 +8684,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 0.96
     },
     "pos": {
      "order": 2,
@@ -8730,7 +8730,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.53
+     "elapsed_ms": 0.58
     },
     "neg": {
      "order": 2,
@@ -8776,7 +8776,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.84
+     "elapsed_ms": 0.79
     }
    }
   },
@@ -8828,7 +8828,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.15
+     "elapsed_ms": 0.85
     },
     "pos": {
      "order": 2,
@@ -8881,7 +8881,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.58
+     "elapsed_ms": 0.45
     },
     "neg": {
      "order": 2,
@@ -8927,7 +8927,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.45
+     "elapsed_ms": 0.31
     }
    }
   },
@@ -8979,7 +8979,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 1.16
     },
     "pos": {
      "order": 2,
@@ -9025,7 +9025,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.57
+     "elapsed_ms": 0.43
     },
     "neg": {
      "order": 2,
@@ -9071,7 +9071,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.92
+     "elapsed_ms": 0.56
     }
    }
   },
@@ -9123,7 +9123,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.74
+     "elapsed_ms": 0.63
     },
     "pos": {
      "order": 2,
@@ -9169,7 +9169,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.51
+     "elapsed_ms": 0.37
     },
     "neg": {
      "order": 1,
@@ -9216,7 +9216,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.36
+     "elapsed_ms": 0.26
     }
    }
   },
@@ -9268,7 +9268,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.97
+     "elapsed_ms": 1.15
     },
     "pos": {
      "order": 2,
@@ -9321,7 +9321,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.86
+     "elapsed_ms": 0.36
     },
     "neg": {
      "order": 2,
@@ -9374,7 +9374,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.68
+     "elapsed_ms": 0.53
     }
    }
   },
@@ -9426,7 +9426,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.93
+     "elapsed_ms": 0.87
     },
     "pos": {
      "order": 2,
@@ -9479,7 +9479,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.6
+     "elapsed_ms": 0.46
     },
     "neg": {
      "order": 2,
@@ -9525,7 +9525,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.53
+     "elapsed_ms": 0.71
     }
    }
   },
@@ -9577,7 +9577,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.2
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -9630,7 +9630,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.53
+     "elapsed_ms": 0.37
     },
     "neg": {
      "order": 2,
@@ -9683,7 +9683,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.57
+     "elapsed_ms": 0.42
     }
    }
   },
@@ -9735,7 +9735,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.99
+     "elapsed_ms": 0.94
     },
     "pos": {
      "order": 2,
@@ -9788,7 +9788,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.54
+     "elapsed_ms": 0.56
     },
     "neg": {
      "order": 2,
@@ -9834,7 +9834,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.66
+     "elapsed_ms": 0.51
     }
    }
   },
@@ -9886,7 +9886,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.18
+     "elapsed_ms": 0.91
     },
     "pos": {
      "order": 2,
@@ -9932,7 +9932,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.67
+     "elapsed_ms": 0.58
     },
     "neg": {
      "order": 2,
@@ -9978,7 +9978,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.57
+     "elapsed_ms": 0.44
     }
    }
   },
@@ -10030,7 +10030,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.08
+     "elapsed_ms": 0.9
     },
     "pos": {
      "order": 2,
@@ -10076,7 +10076,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.25
+     "elapsed_ms": 0.51
     },
     "neg": {
      "order": 2,
@@ -10129,7 +10129,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 1.44
+     "elapsed_ms": 0.36
     }
    }
   },
@@ -10181,7 +10181,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.8
+     "elapsed_ms": 0.92
     },
     "pos": {
      "order": 2,
@@ -10227,7 +10227,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.56
+     "elapsed_ms": 0.3
     },
     "neg": {
      "order": 2,
@@ -10273,7 +10273,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.83
+     "elapsed_ms": 0.63
     }
    }
   },
@@ -10325,7 +10325,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.83
+     "elapsed_ms": 0.89
     },
     "pos": {
      "order": 2,
@@ -10378,7 +10378,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.92
+     "elapsed_ms": 0.51
     },
     "neg": {
      "order": 2,
@@ -10424,7 +10424,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.45
+     "elapsed_ms": 0.31
     }
    }
   },
@@ -10476,7 +10476,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.95
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -10529,7 +10529,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.5
+     "elapsed_ms": 0.38
     },
     "neg": {
      "order": 2,
@@ -10575,7 +10575,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.71
+     "elapsed_ms": 0.9
     }
    }
   },
@@ -10627,7 +10627,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.19
+     "elapsed_ms": 0.95
     },
     "pos": {
      "order": 2,
@@ -10680,7 +10680,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.69
+     "elapsed_ms": 0.53
     },
     "neg": {
      "order": 2,
@@ -10733,7 +10733,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.52
+     "elapsed_ms": 0.38
     }
    }
   },
@@ -10785,7 +10785,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.71
+     "elapsed_ms": 0.6
     },
     "pos": {
      "order": 2,
@@ -10838,7 +10838,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.7
+     "elapsed_ms": 0.63
     },
     "neg": {
      "order": 2,
@@ -10884,7 +10884,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.51
+     "elapsed_ms": 0.31
     }
    }
   },
@@ -10936,7 +10936,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.14
+     "elapsed_ms": 0.88
     },
     "pos": {
      "order": 1,
@@ -10983,7 +10983,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.35
+     "elapsed_ms": 0.26
     },
     "neg": {
      "order": 2,
@@ -11029,7 +11029,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.55
+     "elapsed_ms": 0.41
     }
    }
   },
@@ -11081,7 +11081,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.95
+     "elapsed_ms": 0.84
     },
     "pos": {
      "order": 1,
@@ -11128,7 +11128,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.38
+     "elapsed_ms": 0.48
     },
     "neg": {
      "order": 2,
@@ -11174,7 +11174,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.88
+     "elapsed_ms": 0.52
     }
    }
   },
@@ -11226,7 +11226,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.96
+     "elapsed_ms": 0.92
     },
     "pos": {
      "order": 0,
@@ -11260,7 +11260,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.12
+     "elapsed_ms": 0.07
     },
     "neg": {
      "order": 2,
@@ -11306,7 +11306,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 0.93
     }
    }
   },
@@ -11358,7 +11358,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.23
+     "elapsed_ms": 1.12
     },
     "pos": {
      "order": 1,
@@ -11398,7 +11398,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.31
+     "elapsed_ms": 0.16
     },
     "neg": {
      "order": 2,
@@ -11444,7 +11444,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.27
+     "elapsed_ms": 0.91
     }
    }
   },
@@ -11496,7 +11496,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.03
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -11542,7 +11542,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.58
+     "elapsed_ms": 0.41
     },
     "neg": {
      "order": 2,
@@ -11588,7 +11588,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.88
+     "elapsed_ms": 0.96
     }
    }
   },
@@ -11640,7 +11640,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.23
+     "elapsed_ms": 0.92
     },
     "pos": {
      "order": 1,
@@ -11680,7 +11680,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞]x2, [0,1] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.24
+     "elapsed_ms": 0.14
     },
     "neg": {
      "order": 2,
@@ -11726,7 +11726,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.42
+     "elapsed_ms": 0.7
     }
    }
   },
@@ -11778,7 +11778,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.32
+     "elapsed_ms": 0.84
     },
     "pos": {
      "order": 2,
@@ -11831,7 +11831,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.57
+     "elapsed_ms": 0.36
     },
     "neg": {
      "order": 2,
@@ -11877,7 +11877,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.72
+     "elapsed_ms": 0.74
     }
    }
   },
@@ -11929,7 +11929,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.23
+     "elapsed_ms": 0.86
     },
     "pos": {
      "order": 1,
@@ -11969,7 +11969,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞]x2, [0,1] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.24
+     "elapsed_ms": 0.13
     },
     "neg": {
      "order": 2,
@@ -12015,7 +12015,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.84
+     "elapsed_ms": 0.68
     }
    }
   },
@@ -12067,7 +12067,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.99
+     "elapsed_ms": 0.82
     },
     "pos": {
      "order": 2,
@@ -12166,7 +12166,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.83
+     "elapsed_ms": 0.42
     }
    }
   },
@@ -12218,7 +12218,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.04
+     "elapsed_ms": 0.9
     },
     "pos": {
      "order": 2,
@@ -12264,7 +12264,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.97
+     "elapsed_ms": 0.57
     },
     "neg": {
      "order": 1,
@@ -12304,7 +12304,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.44
+     "elapsed_ms": 0.21
     }
    }
   },
@@ -12356,7 +12356,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.13
+     "elapsed_ms": 1.12
     },
     "pos": {
      "order": 2,
@@ -12402,7 +12402,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.05
+     "elapsed_ms": 0.31
     },
     "neg": {
      "order": 2,
@@ -12455,7 +12455,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.65
+     "elapsed_ms": 0.51
     }
    }
   },
@@ -12507,7 +12507,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.0
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -12553,7 +12553,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.56
+     "elapsed_ms": 0.37
     },
     "neg": {
      "order": 2,
@@ -12599,7 +12599,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.7
+     "elapsed_ms": 0.92
     }
    }
   },
@@ -12651,7 +12651,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.19
+     "elapsed_ms": 0.93
     },
     "pos": {
      "order": 2,
@@ -12697,7 +12697,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.45
+     "elapsed_ms": 0.29
     },
     "neg": {
      "order": 2,
@@ -12743,7 +12743,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.73
+     "elapsed_ms": 0.63
     }
    }
   },
@@ -12795,7 +12795,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.03
+     "elapsed_ms": 0.91
     },
     "pos": {
      "order": 2,
@@ -12848,7 +12848,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.67
+     "elapsed_ms": 0.8
     },
     "neg": {
      "order": 2,
@@ -12894,7 +12894,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.66
+     "elapsed_ms": 0.31
     }
    }
   },
@@ -12946,7 +12946,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 0.92
     },
     "pos": {
      "order": 2,
@@ -12992,7 +12992,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.74
+     "elapsed_ms": 0.63
     },
     "neg": {
      "order": 2,
@@ -13045,7 +13045,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.51
+     "elapsed_ms": 0.36
     }
    }
   },
@@ -13097,7 +13097,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 2.05
     },
     "pos": {
      "order": 2,
@@ -13150,7 +13150,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.91
+     "elapsed_ms": 0.63
     },
     "neg": {
      "order": 2,
@@ -13203,7 +13203,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.67
+     "elapsed_ms": 0.47
     }
    }
   },
@@ -13255,7 +13255,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.07
+     "elapsed_ms": 1.03
     },
     "pos": {
      "order": 1,
@@ -13302,7 +13302,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.37
+     "elapsed_ms": 0.3
     },
     "neg": {
      "order": 2,
@@ -13355,7 +13355,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.73
+     "elapsed_ms": 0.63
     }
    }
   },
@@ -13407,7 +13407,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.79
+     "elapsed_ms": 0.96
     },
     "pos": {
      "order": 2,
@@ -13453,7 +13453,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.96
+     "elapsed_ms": 0.78
     },
     "neg": {
      "order": 1,
@@ -13493,7 +13493,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.29
+     "elapsed_ms": 0.2
     }
    }
   },
@@ -13545,7 +13545,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.3
+     "elapsed_ms": 0.97
     },
     "pos": {
      "order": 2,
@@ -13591,7 +13591,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.85
+     "elapsed_ms": 0.65
     },
     "neg": {
      "order": 2,
@@ -13644,7 +13644,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.57
+     "elapsed_ms": 0.6
     }
    }
   },
@@ -13696,7 +13696,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.35
+     "elapsed_ms": 0.94
     },
     "pos": {
      "order": 2,
@@ -13742,7 +13742,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.62
+     "elapsed_ms": 0.36
     },
     "neg": {
      "order": 2,
@@ -13788,7 +13788,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.33
+     "elapsed_ms": 0.63
     }
    }
   },
@@ -13840,7 +13840,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.01
+     "elapsed_ms": 0.57
     },
     "pos": {
      "order": 1,
@@ -13880,7 +13880,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.3
+     "elapsed_ms": 0.37
     },
     "neg": {
      "order": 2,
@@ -13926,7 +13926,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.55
+     "elapsed_ms": 1.07
     }
    }
   },
@@ -13978,7 +13978,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.65
+     "elapsed_ms": 1.15
     },
     "pos": {
      "order": 2,
@@ -14024,7 +14024,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.51
+     "elapsed_ms": 0.41
     },
     "neg": {
      "order": 2,
@@ -14070,7 +14070,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.02
+     "elapsed_ms": 0.99
     }
    }
   },
@@ -14122,7 +14122,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.13
+     "elapsed_ms": 1.21
     },
     "pos": {
      "order": 2,
@@ -14168,7 +14168,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.55
+     "elapsed_ms": 0.37
     },
     "neg": {
      "order": 2,
@@ -14214,7 +14214,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.73
+     "elapsed_ms": 0.54
     }
    }
   },
@@ -14266,7 +14266,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.24
+     "elapsed_ms": 0.71
     },
     "pos": {
      "order": 2,
@@ -14312,7 +14312,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.93
+     "elapsed_ms": 0.44
     },
     "neg": {
      "order": 2,
@@ -14358,7 +14358,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.83
+     "elapsed_ms": 0.45
     }
    }
   },
@@ -14410,7 +14410,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.32
+     "elapsed_ms": 1.15
     },
     "pos": {
      "order": 2,
@@ -14456,7 +14456,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.61
+     "elapsed_ms": 0.43
     },
     "neg": {
      "order": 2,
@@ -14502,7 +14502,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.61
+     "elapsed_ms": 0.46
     }
    }
   },
@@ -14554,7 +14554,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.99
+     "elapsed_ms": 0.9
     },
     "pos": {
      "order": 2,
@@ -14600,7 +14600,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.75
+     "elapsed_ms": 0.66
     },
     "neg": {
      "order": 1,
@@ -14647,7 +14647,7 @@
      ],
      "barcode_h0_str": "{ [0,∞]x2, [0,1] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.46
+     "elapsed_ms": 0.18
     }
    }
   },
@@ -14699,7 +14699,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.28
+     "elapsed_ms": 0.95
     },
     "pos": {
      "order": 2,
@@ -14745,7 +14745,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.73
+     "elapsed_ms": 0.72
     },
     "neg": {
      "order": 2,
@@ -14791,7 +14791,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.49
+     "elapsed_ms": 0.45
     }
    }
   },
@@ -14843,7 +14843,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.02
+     "elapsed_ms": 1.06
     },
     "pos": {
      "order": 2,
@@ -14889,7 +14889,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞]x2, [0,1], [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.4
+     "elapsed_ms": 0.51
     },
     "neg": {
      "order": 2,
@@ -14935,7 +14935,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.98
+     "elapsed_ms": 0.77
     }
    }
   },
@@ -14987,7 +14987,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.99
+     "elapsed_ms": 0.89
     },
     "pos": {
      "order": 1,
@@ -15034,7 +15034,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.33
+     "elapsed_ms": 0.22
     },
     "neg": {
      "order": 2,
@@ -15080,7 +15080,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.78
+     "elapsed_ms": 0.66
     }
    }
   },
@@ -15132,7 +15132,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.04
+     "elapsed_ms": 1.19
     },
     "pos": {
      "order": 2,
@@ -15178,7 +15178,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.82
+     "elapsed_ms": 0.45
     },
     "neg": {
      "order": 2,
@@ -15231,7 +15231,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.6
+     "elapsed_ms": 0.46
     }
    }
   },
@@ -15283,7 +15283,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x3 }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 1.02
+     "elapsed_ms": 0.98
     },
     "pos": {
      "order": 2,
@@ -15329,7 +15329,7 @@
      "barcode_h1": [],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2] }",
      "barcode_h1_str": "{  }",
-     "elapsed_ms": 0.73
+     "elapsed_ms": 0.61
     },
     "neg": {
      "order": 2,
@@ -15382,7 +15382,7 @@
      ],
      "barcode_h0_str": "{ [0,∞], [0,1]x2, [1,2]x2 }",
      "barcode_h1_str": "{ [1,∞] }",
-     "elapsed_ms": 0.66
+     "elapsed_ms": 0.75
     }
    }
   }
