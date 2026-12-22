@@ -227,7 +227,8 @@ class TriadModel:
 
     def focal_predict(self, p, j, data):
         """只积分焦点物种，邻居曲线用实测值（对应作者 R 代码的做法）。"""
-        a, k, r = p[0], max(abs(p[1]), 1e-3), p[2]
+        a = max(min(p[0], 20.0), -20.0)
+        k, r = max(abs(p[1]), 1e-3), max(min(p[2], 10.0), 0.05)
         c1, c2, ch = p[3:6], p[6:9], p[9:12]
         o1, o2 = (j + 1) % 3, (j + 2) % 3
         y1, y2 = data[SPECIES[o1]], data[SPECIES[o2]]
@@ -236,7 +237,13 @@ class TriadModel:
         loH, hiH = self.ranges["".join(sorted([SPECIES[o1], SPECIES[o2]]))]
 
         def rhs(t, y):
-            base = a * y * (1 - (y / k) ** r) if y > 1e-9 else 0.0
+            base = 0.0
+            if y > 1e-9:
+                try:
+                    ratio_pow = (y / k) ** r
+                except OverflowError:
+                    ratio_pow = 1e30
+                base = a * y * (1.0 - ratio_pow)
             v1 = interp(TIMES, y1, t)
             v2 = interp(TIMES, y2, t)
             dep = (self._q(c1, v1, lo1, hi1) + self._q(c2, v2, lo2, hi2)
@@ -284,10 +291,14 @@ def fit_fast(data, model, max_iter=600, l2=0.5):
         p0 = theta[j*12:(j+1)*12]
 
         def f(p):
-            sim = model.focal_predict(p, j, data)
-            resid = [data[sp][i] - sim[i] for i in range(14)]
-            pen = l2 * sum(x * x for x in p[3:])
-            return mvn_nll(resid, model.S) + pen
+            try:
+                sim = model.focal_predict(p, j, data)
+                resid = [data[sp][i] - sim[i] for i in range(14)]
+                if not all(math.isfinite(x) for x in resid):
+                    return 1e12
+                return mvn_nll(resid, model.S) + l2 * sum(x * x for x in p[3:])
+            except (OverflowError, ValueError, ZeroDivisionError):
+                return 1e12
 
         p, _ = nelder_mead(f, p0, [0.08, 0.8, 0.12] + [0.02] * 9, max_iter)
         theta[j*12:(j+1)*12] = list(p)

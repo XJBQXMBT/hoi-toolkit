@@ -34,10 +34,13 @@ from .intcomplex import IntComplex, leaves, boundary, weighted_trees
 from .report import render
 from .linalg import ridge, solve, rank, nullspace
 
-# ---- 0.3 新增：高阶交互有向图 + 原始 GLMY 同调 ----
+# ---- 0.3/0.4：高阶交互有向图 + 原始 GLMY 同调 ----
 from .higher_order import (
     HigherOrderDigraph,
     FlatDigraph,
+    BoxVertex,
+    box_product,
+    one_step_homotopy_witness,
     interaction_order,
     subterms,
     is_subobject,
@@ -50,11 +53,15 @@ from .higher_order import (
 from .primitive_glmy import (
     ComputationLimitError,
     HomologyResult,
+    InducedHomologyMap,
     PrimitivePathComplex,
     primitive_homology,
     relative_homology,
     skeleton_persistence,
     format_barcode,
+    induced_chain_map,
+    induced_homology_map,
+    mayer_vietoris_conditions,
 )
 from .paper_examples import (
     example_3_5,
@@ -62,8 +69,9 @@ from .paper_examples import (
     example_6_9_excision,
     example_7_2,
 )
+from .conversion import hyperedges_to_higher_order_digraph
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     # 数据/估计/旧拓扑接口
@@ -72,14 +80,20 @@ __all__ = [
     "IntComplex", "leaves", "boundary", "weighted_trees", "render",
     "ridge", "solve", "rank", "nullspace",
     # 高阶交互有向图
-    "HigherOrderDigraph", "FlatDigraph", "interaction_order", "subterms",
+    "HigherOrderDigraph", "FlatDigraph", "BoxVertex", "box_product",
+    "one_step_homotopy_witness",
+    "interaction_order", "subterms",
     "is_subobject", "is_induced_subobject",
     "validate_digraph_map", "is_digraph_map",
     "is_strict_homomorphism", "strict_homomorphism_from_vertices",
     # 原始 GLMY 同调
-    "ComputationLimitError", "HomologyResult", "PrimitivePathComplex",
+    "ComputationLimitError", "HomologyResult", "InducedHomologyMap",
+    "PrimitivePathComplex",
     "primitive_homology", "relative_homology",
     "skeleton_persistence", "format_barcode",
+    "induced_chain_map", "induced_homology_map", "mayer_vietoris_conditions",
     # 论文示例
     "example_3_5", "example_6_2_pair", "example_6_9_excision", "example_7_2",
+    # 超边 -> HOI 有向图
+    "hyperedges_to_higher_order_digraph",
 ]

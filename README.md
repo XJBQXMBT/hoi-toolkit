@@ -31,7 +31,7 @@ export PYTHONPATH=/path/to/hoi_toolkit_repo
 
 要求 Python ≥ 3.8，**无第三方依赖**。
 
-## 0.3 新增：高阶交互有向图 + 原始 GLMY 同调
+## 0.4 新增：高阶交互有向图 + 原始 GLMY 同调（完整版）
 
 对应论文 *Primitive GLMY Homology of Higher-Order Interaction Digraphs*
 （Jinke Dong, Linan Zhong, Jingyan Li）。它和 0.2 的 IntComplex 树同调是**两套不同的理论**，这里实现的是论文原文那一套：
@@ -96,6 +96,20 @@ format_barcode(skeleton_persistence(H, degree=1))  # { [1,∞], [2,∞]x2 }
 | `skeleton_persistence(G, degree)` | 定义 7.1、例 7.2 | 交互阶持续条形码：`[{degree,birth,death(或 None=∞),multiplicity}]` |
 | `validate_digraph_map / is_strict_homomorphism` | 定义 3.9/3.10 | 校验一般映射（允许坍缩）与严格同态（保阶、不坍缩） |
 | `strict_homomorphism_from_vertices` | 定义 3.10 | 由基础顶点映射递归延拓并校验 |
+| `box_product(G, n, orientation=...)` | 定义 3.13 | 盒积 `G ⊠ I_n`；`BoxVertex` 为带位置的盒积基础顶点 |
+| `one_step_homotopy_witness(G,H,f,g)` | 定义 3.15–3.18 | 构造并校验单步 H-同伦 `F:G⊠I_1→H`（自动尝试 I₁ 两种定向）；不存在返回 None |
+| `induced_chain_map(G,H,f,max_degree)` | 命题 5.2 | 严格同态诱导链映射矩阵 `Ω_n(G)→Ω_n(H)` |
+| `induced_homology_map(G,H,f,degree)` | 命题 5.4 | 同调映射矩阵 `H_n(G)→H_n(H)`（`InducedHomologyMap`） |
+| `mayer_vietoris_conditions(G1,G2,max_degree)` | 命题 6.4–6.6 | 自动核对路径包含与 `d_p` 满射条件，并返回并/交图 |
+| `hyperedges_to_higher_order_digraph(vertices, edges)` | 数据桥 | 有向超边 → HOI 有向图：2 体 → 1 阶；3 体 `(a,b)→h` → 2 阶 `((a,b),h)`（自动补种子边） |
+
+**0.4 补充的完整能力**
+
+- **同伦与映射**：盒积 `G⊠I_n`、单步 H-同伦见证、严格同态诱导的链映射与同调映射矩阵（可逐项比较 H-同伦不变性 `f_*=g_*`）。
+- **Mayer–Vietoris / 切除**：`mayer_vietoris_conditions` 在有限次数内自动验证 `G1∪G2` 的路径包含条件与 `d_p` 满射（例 6.9 验证通过）；相对同调 + 切除例 `H_1(G,G2)≅H_1(G1,W)` 两个值相等。
+- **模拟数据端到端**：`examples/simulated_end_to_end.py` —— 已知 4 物种含 2 阶交互的 ODE 真值 → 合成 80 个单元含噪时间序列 → `analyze` 估计 → 超边编码为 HOI 有向图 → 原始同调与条形码。实测恢复 6/6 条超边（精确率=召回率=1.00），真值与估计同为 `β={0:1,1:1,2:0}`、`H1={[1,∞]}`。
+- **PNAS 三菌实数据**：`experiments/pnas_bacteria/`（先 `run_estimation.py` 缓存 100 株估计，再 `analyze_hoi.py` 汇总）；结果见 `pnas_hoi_report.md`。100 株 × 3 套符号网络（非零/正/负）共 300 张 HOI 图，同调+持续条形码 0.39 s 算完（平均 <1.5 ms/图）；正效应网络 39% 的菌株 `β1>0`，负效应 27%，混合稠密网络 99% 的菌株 `β1=0`（高阶层把圈填掉）。这是目前唯一的真实数据实跑，但只有 3 个基础物种、权重/符号由估计器给出，结论受估计质量与超边→HOI 编码约定影响。
+- **独立交叉校验**：与独立项目 `Path Homology Exact`（MIT，非正则 H1，Q/F_p）对随机有向图 168 个（3 个素数域）逐一比对 `β1`，**0 差异**。
 
 **数值实现要点（不是朴素筛选）**
 
@@ -194,7 +208,7 @@ GLMY 路径同调通过内嵌 [PathHomFast](https://github.com/WeilabMSU/PathHom
 
 ```bash
 python tests/test_correctness.py     # 原有：28 项，约 5 秒
-python tests/test_higher_order.py    # 0.3 新增：高阶交互有向图 + 原始 GLMY 同调（16 项）
+python tests/test_higher_order.py    # 0.3–0.4：高阶交互有向图 + 原始 GLMY 同调（21 项，含随机图不变量）
 ```
 
 每一层都用**已知答案**检验，不靠"看起来合理"：
@@ -232,13 +246,19 @@ python examples/figure_roundtrip.py  # 已知超图 → 数据 → 盲估 → �
 
 | 项 | 状态 |
 |---|---|
-| API | `0.3.x` 新增模块仍可能微调；0.2 原有接口保持兼容 |
-| 测试覆盖 | 28 项集中在核心路径；`six.py`/`fourway.py`/`triad.py`/`six_fit.py` 未纳入测试 |
+| API | `0.4.x` 新增模块仍可能微调；0.2 原有接口保持兼容 |
+| 测试覆盖 | 28 项原有 + 21 项高阶交互（含随机图不变量）；`six.py`/`fourway.py`/`triad.py`/`six_fit.py` 未纳入测试 |
 | 置信区间 | 有 LOO 与置换检验，无 bootstrap CI |
 | 性能 | 物种 > 8 或 `max_factors=3` 明显变慢（纯 Python） |
 | 平台 | 仅在 Windows + CPython 3.13 验证过 |
 
 **不适用**：通用点云持久同调（请用 GUDHI / Ripser）；六阶以上相互作用；绝对丰度重建。
+
+## 扩展实验与生态调研
+
+- 模拟数据端到端：`python examples/simulated_end_to_end.py`（4 物种 ODE 含 2 阶交互 → 80 单元含噪时序 → 估计 6/6 条超边 → HOI 同调 `β={0:1,1:1,2:0}`）。
+- PNAS 三菌实数据报告：`experiments/pnas_bacteria/pnas_hoi_report.md`（复现脚本与缓存数据见同目录 `README.md`）。
+- 现有工具包调研（GLMY / 路径同调 / 高阶网络 / 许可 / 可复用性）：`docs/ecosystem_survey.md`。
 
 ## 数据与出处
 

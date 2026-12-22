@@ -330,6 +330,86 @@ def test_strict_homomorphism_validation():
         pass
 
 
+def test_box_product_and_one_step_homotopy():
+    from hoi_toolkit import BoxVertex, box_product, one_step_homotopy_witness
+    G = example_3_5()
+    box = box_product(G, 1)
+    assert len(box.vertices) == len(G.vertices) * 2
+    assert box.order == 3  # 1 阶交互顶点的跨层边给出 2r+1=3 阶交互
+    assert (BoxVertex(0, 0), BoxVertex(0, 1)) in box.terms
+    # 单例图 → 0→1 图：两个顶点像之间的单步 H-同伦存在
+    S = HigherOrderDigraph(vertices=["v"], interactions=[])
+    H = HigherOrderDigraph(vertices=[0, 1], interactions=[(0, 1)])
+    F = one_step_homotopy_witness(S, H, {"v": 0}, {"v": 1})
+    assert F is not None
+    assert F[BoxVertex("v", 0)] == 0 and F[BoxVertex("v", 1)] == 1
+    # 反向映射靠 I_1 的另一种定向也可以
+    Frev = one_step_homotopy_witness(S, H, {"v": 1}, {"v": 0})
+    assert Frev is not None
+    # 目标没有 0→1 边时不存在单步同伦
+    H0 = HigherOrderDigraph(vertices=[0, 1], interactions=[])
+    assert one_step_homotopy_witness(S, H0, {"v": 0}, {"v": 1}) is None
+
+
+def test_induced_chain_and_homology_map():
+    from hoi_toolkit import induced_chain_map, induced_homology_map
+    G = example_3_5()
+    idmap = {t: t for t in G.terms}
+    cm = induced_chain_map(G, G, idmap, max_degree=2)
+    for n in (0, 1):
+        assert len(cm[n]) == len(cm[n][0])
+        assert all(cm[n][i][j] == (1 if i == j else 0)
+                   for i in range(len(cm[n])) for j in range(len(cm[n])))
+    hm = induced_homology_map(G, G, idmap, degree=1)
+    assert hm.domain_betti == 1 and hm.codomain_betti == 1
+    assert hm.matrix == [[1]]
+    # 两个 H-同伦的严格同态在同调上诱导相同映射
+    from hoi_toolkit import one_step_homotopy_witness
+    S = HigherOrderDigraph(vertices=["v"], interactions=[])
+    H = HigherOrderDigraph(vertices=[0, 1], interactions=[(0, 1)])
+    f, g = {"v": 0}, {"v": 1}
+    assert one_step_homotopy_witness(S, H, f, g) is not None
+    hf = induced_homology_map(S, H, f, degree=0)
+    hg = induced_homology_map(S, H, g, degree=0)
+    assert hf.matrix == hg.matrix == [[1]]
+
+
+def test_mayer_vietoris_conditions():
+    from hoi_toolkit import mayer_vietoris_conditions
+    # 不交并：条件自动成立
+    G1 = HigherOrderDigraph(vertices=["a", "b"], interactions=[("a", "b")])
+    G2 = HigherOrderDigraph(vertices=["c", "d"], interactions=[("c", "d")])
+    mv = mayer_vietoris_conditions(G1, G2, max_degree=2)
+    assert mv["holds"] and mv["path_containment"] and mv["surjective"]
+    assert not mv["intersection"].terms
+    assert primitive_homology(mv["union"], max_degree=1).betti == {0: 2, 1: 0}
+    # 论文例 6.9 的 G1∪G2 也满足 MV 条件
+    _, g1, g2, w = example_6_9_excision()
+    mv2 = mayer_vietoris_conditions(g1, g2, max_degree=2)
+    assert mv2["holds"]
+    assert mv2["intersection"].terms == w.terms
+
+
+def test_hyperedge_conversion():
+    from hoi_toolkit import hyperedges_to_higher_order_digraph
+    edges = [
+        {"tail": ["C"], "head": "A", "sign": 1, "weight": 0.8},
+        {"tail": ["B", "A"], "head": "D", "sign": -1, "weight": 0.5},
+        {"tail": ["A"], "head": "B", "sign": 0, "weight": 0.1},
+    ]
+    G = hyperedges_to_higher_order_digraph(["A", "B", "C", "D"], edges)
+    # 2 体 → 1 阶；3 体 tail 按字典序规范后 → 2 阶 ((A,B),D)，且自动补 (A,B) 种子边；
+    # sign=0 在 mixed 模式下被过滤
+    assert ("C", "A") in G.terms
+    assert (("A", "B"), "D") in G.terms
+    assert ("A", "B") in G.terms          # 自动向下封闭补出的 1 阶种子边
+    assert G.order == 2
+    assert G.validate()
+    # pos / neg 过滤
+    Gpos = hyperedges_to_higher_order_digraph(["A", "B", "C", "D"], edges, sign_mode="pos")
+    assert ("C", "A") in Gpos.terms and (("A", "B"), "D") not in Gpos.terms
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for fn in fns:

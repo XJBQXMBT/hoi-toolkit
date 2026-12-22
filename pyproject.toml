@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hoi-toolkit"
-version = "0.3.0"
+version = "0.4.0"
 description = "高阶相互作用超网络估计 + 高阶交互有向图的原始 GLMY 同调工具包（零第三方依赖）"
 readme = "README.md"
 requires-python = ">=3.8"

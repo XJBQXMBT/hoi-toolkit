@@ -22,11 +22,15 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 from typing import Any, Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 __all__ = [
     "HigherOrderDigraph",
     "FlatDigraph",
+    "BoxVertex",
+    "box_product",
+    "one_step_homotopy_witness",
     "interaction_order",
     "subterms",
     "is_subobject",
@@ -521,6 +525,85 @@ def strict_homomorphism_from_vertices(
 
     full = {t: extend(t) for t in G.terms}
     return validate_digraph_map(G, H, full, strict=True)
+
+
+# ---------------------------------------------------------------------------
+# 盒积 G ⊠ I_n 与单步 H-同伦（定义 3.13–3.18）
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class BoxVertex:
+    """盒积中的基础顶点 (v, i)。用独立类避免与交互二元组 (source, target) 混淆。"""
+
+    term: Any
+    pos: int
+
+    def __repr__(self) -> str:
+        return "(%r,%d)" % (self.term, self.pos)
+
+
+def box_product(G: HigherOrderDigraph, n: int, *, orientation: str = "forward") -> HigherOrderDigraph:
+    """高阶交互有向图与线有向图 I_n 的盒积 G ⊠ I_n（定义 3.13）。
+
+    线有向图 I_n 顶点 {0,...,n}，每个 i 取 i→i+1（forward）或 i+1→i（backward）之一；
+    论文允许每个 i 独立选择方向，本实现通过 orientation 统一选择（单步同伦时两者都试）。
+    """
+    if n < 0:
+        raise ValueError("n 必须 >= 0")
+    if orientation not in ("forward", "backward"):
+        raise ValueError("orientation 只能是 forward / backward")
+
+    def embed(term: Any, i: int) -> Any:
+        if isinstance(term, tuple):
+            return (embed(term[0], i), embed(term[1], i))
+        return BoxVertex(term, i)
+
+    vertices = [BoxVertex(v, i) for v in G.vertices for i in range(n + 1)]
+    interactions: List[Any] = []
+
+    # 类型一：每个交互顶点 α ∈ V_G 与 I_n 的每条边 i→i'： (α,i) → (α,i')
+    for alpha in G.flat_vertices():
+        for i in range(n):
+            a = embed(alpha, i)
+            b = embed(alpha, i + 1)
+            interactions.append((a, b) if orientation == "forward" else (b, a))
+
+    # 类型二：每条交互 σ=(σ_t,σ_s) ∈ E_G 与每个 i： (σ_t,i) → (σ_s,i)
+    for sigma in G.interactions:
+        st, ss = sigma
+        for i in range(n + 1):
+            interactions.append((embed(st, i), embed(ss, i)))
+
+    return HigherOrderDigraph(vertices=vertices, interactions=interactions,
+                              auto_close=True, validate=True)
+
+
+def one_step_homotopy_witness(
+    G: HigherOrderDigraph,
+    H: HigherOrderDigraph,
+    f_mapping: Mapping[Any, Any],
+    g_mapping: Mapping[Any, Any],
+) -> Optional[Dict[Any, Any]]:
+    """寻找从严格同态 f 到 g 的单步 H-同伦 F : G ⊠ I_1 → H（定义 3.16/3.18）。
+
+    严格同态 F 由基础顶点映射唯一决定：F(v,0)=f(v)，F(v,1)=g(v)。
+    本函数分别尝试 I_1 的 forward/backward 两种定向，返回满足条件的完整映射；
+    若不存在单步 H-同伦返回 None（不排除多步 H-同伦）。
+    """
+    f = validate_digraph_map(G, H, f_mapping, strict=True)
+    g = validate_digraph_map(G, H, g_mapping, strict=True)
+    for orientation in ("forward", "backward"):
+        box = box_product(G, 1, orientation=orientation)
+        vmap = {}
+        for v in G.vertices:
+            vmap[BoxVertex(v, 0)] = f[v]
+            vmap[BoxVertex(v, 1)] = g[v]
+        try:
+            F = strict_homomorphism_from_vertices(box, H, vmap)
+            return F
+        except ValueError:
+            continue
+    return None
 
 
 # ---------------------------------------------------------------------------

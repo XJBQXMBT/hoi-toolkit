@@ -21,15 +21,19 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
-from .higher_order import FlatDigraph, HigherOrderDigraph, interaction_order
+from .higher_order import FlatDigraph, HigherOrderDigraph, interaction_order, validate_digraph_map
 
 __all__ = [
     "ComputationLimitError",
     "HomologyResult",
+    "InducedHomologyMap",
     "PrimitivePathComplex",
     "primitive_homology",
     "relative_homology",
     "skeleton_persistence",
+    "induced_chain_map",
+    "induced_homology_map",
+    "mayer_vietoris_conditions",
     "DEFAULT_PRIME",
 ]
 
@@ -569,6 +573,227 @@ def relative_homology(
         betti=betti, generators={}, prime=prime, max_degree=max_degree,
         omega_dims=qdims, path_counts={n: len(big.paths[n]) for n in range(max_degree + 1)},
     )
+
+
+# ===========================================================================
+# 严格同态诱导的链映射 / 同调映射（第 5.1 节）
+# ===========================================================================
+
+@dataclass
+class InducedHomologyMap:
+    """严格同态 f 在 degree 维原始 GLMY 同调上诱导的线性映射。"""
+
+    degree: int
+    matrix: List[List[int]]          # rows = β_degree(H), cols = β_degree(G)
+    domain_betti: int
+    codomain_betti: int
+    prime: int = DEFAULT_PRIME
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "degree": self.degree,
+            "matrix": [[int(x) for x in row] for row in self.matrix],
+            "domain_betti": self.domain_betti,
+            "codomain_betti": self.codomain_betti,
+            "prime": self.prime,
+        }
+
+
+def _induced_chain_from_complexes(cg: PrimitivePathComplex, ch: PrimitivePathComplex,
+                                  f: Dict[Any, Any], max_degree: int, p: int):
+    maps: Dict[int, List[List[int]]] = {}
+    for n in range(max_degree + 1):
+        dH = ch.dim_omega(n)
+        dG = cg.dim_omega(n)
+        mat = [[0] * dG for _ in range(dH)]
+        if dH and dG:
+            ambient = len(ch.paths[n])
+            idx_h = ch.path_index[n]
+            basis_h = [chain_to_vector(chn, idx_h, p) for chn in ch.omega[n]]
+            for j, chain in enumerate(cg.omega[n]):
+                vec = [0] * ambient
+                for path, coef in chain.items():
+                    try:
+                        mp = tuple(f[v] for v in path)
+                    except KeyError as exc:
+                        raise ValueError("映射未定义在路径顶点 %r 上" % (exc.args[0],)) from exc
+                    if mp not in idx_h:
+                        raise ValueError("严格同态的像路径 %r 不是目标图的允许路径" % (mp,))
+                    vec[idx_h[mp]] = (vec[idx_h[mp]] + coef) % p
+                coords = _solve_coords(basis_h, vec, ambient, p)
+                for i, val in enumerate(coords):
+                    if val:
+                        mat[i][j] = val % p
+        maps[n] = mat
+    return maps
+
+
+def induced_chain_map(
+    G: HigherOrderDigraph,
+    H: HigherOrderDigraph,
+    mapping: Dict[Any, Any],
+    max_degree: int = 2,
+    *,
+    prime: int = DEFAULT_PRIME,
+    max_paths: int = DEFAULT_MAX_PATHS,
+) -> Dict[int, List[List[int]]]:
+    """严格同态 f: G→H 诱导的链映射 f_#: Ω_n(G)→Ω_n(H)（命题 5.2）。
+
+    返回 ``{n: 矩阵}``，矩阵形状为 ``dim Ω_n(H) × dim Ω_n(G)``，行/列分别为 Ω_n(H)/Ω_n(G) 的基坐标。
+    """
+    f = validate_digraph_map(G, H, mapping, strict=True)
+    cg = PrimitivePathComplex(G, max_degree=max_degree, prime=prime, max_paths=max_paths)
+    ch = PrimitivePathComplex(H, max_degree=max_degree, prime=prime, max_paths=max_paths)
+    return _induced_chain_from_complexes(cg, ch, f, max_degree, prime)
+
+
+def _homology_quotient_data(cx: PrimitivePathComplex, n: int, p: int) -> Dict[str, Any]:
+    d = cx.dim_omega(n)
+    cycles = cx._cycles_coords(n) if d else []
+    Dn1 = cx.D.get(n + 1, [])
+    bcols: List[List[int]] = []
+    if Dn1 and Dn1[0]:
+        for c in range(len(Dn1[0])):
+            v = [Dn1[r][c] for r in range(d)]
+            if any(v):
+                bcols.append(v)
+    B = _independent_rows(bcols, d, p) if bcols else []
+    cur = [list(r) for r in B]
+    Q: List[List[int]] = []
+    for cyc in cycles:
+        if _rank(cur + [cyc], d, p) > len(cur):
+            cur.append(cyc)
+            Q.append(cyc)
+    return {"dim": d, "cycles": cycles, "boundary": B, "quotient": Q}
+
+
+def induced_homology_map(
+    G: HigherOrderDigraph,
+    H: HigherOrderDigraph,
+    mapping: Dict[Any, Any],
+    degree: int = 1,
+    *,
+    prime: int = DEFAULT_PRIME,
+    max_paths: int = DEFAULT_MAX_PATHS,
+) -> InducedHomologyMap:
+    """严格同态 f 在原始 GLMY 同调群上诱导的映射 f_*: H_degree(G)→H_degree(H)（命题 5.4）。"""
+    f = validate_digraph_map(G, H, mapping, strict=True)
+    cg = PrimitivePathComplex(G, max_degree=degree, prime=prime, max_paths=max_paths)
+    ch = PrimitivePathComplex(H, max_degree=degree, prime=prime, max_paths=max_paths)
+    chain = _induced_chain_from_complexes(cg, ch, f, degree, prime)
+    dg = _homology_quotient_data(cg, degree, prime)
+    dh = _homology_quotient_data(ch, degree, prime)
+    QG, QH = dg["quotient"], dh["quotient"]
+    BH, dH = dh["boundary"], dh["dim"]
+    beta_G, beta_H = len(QG), len(QH)
+    matrix = [[0] * beta_G for _ in range(beta_H)]
+    if beta_G and beta_H:
+        full_h = [list(r) for r in BH] + [list(r) for r in QH]
+        M = chain[degree]
+        for j, q in enumerate(QG):
+            w = [0] * dH
+            for i in range(dH):
+                s = 0
+                row = M[i]
+                for k, ck in enumerate(q):
+                    if ck and row[k]:
+                        s += row[k] * ck
+                w[i] = s % prime
+            coords = _solve_coords(full_h, w, dH, prime)
+            for i in range(beta_H):
+                matrix[i][j] = coords[len(BH) + i] % prime
+    return InducedHomologyMap(degree=degree, matrix=matrix,
+                              domain_betti=beta_G, codomain_betti=beta_H, prime=prime)
+
+
+# ===========================================================================
+# Mayer–Vietoris 条件自动核对（命题 6.4 / 引理 6.6）
+# ===========================================================================
+
+def mayer_vietoris_conditions(
+    G1: HigherOrderDigraph,
+    G2: HigherOrderDigraph,
+    max_degree: int = 2,
+    *,
+    prime: int = DEFAULT_PRIME,
+    max_paths: int = DEFAULT_MAX_PATHS,
+) -> Dict[str, Any]:
+    """核对 Mayer–Vietoris 引理 6.6 的两个条件（限次数 max_degree+1）。
+
+    * 并/交：G = G1∪G2，G0 = G1∩G2（按项集合）；
+    * 条件 A：G 中每条允许基本路径都完全落在 G1 或 G2 中；
+    * 条件 B：d_p: Ω_p(G1) ⊕ Ω_p(G2) → Ω_p(G), (a,b) ↦ j1#(a) − j2#(b) 满射。
+
+    返回 {"holds", "path_containment", "surjective", "checked_through_degree", "details"}。
+    满足条件时，定理 6.7 的 Mayer–Vietoris 长正合列成立。
+    """
+    G = HigherOrderDigraph.from_terms(G1.terms | G2.terms, auto_close=False, validate=True)
+    G0 = HigherOrderDigraph.from_terms(G1.terms & G2.terms, auto_close=False, validate=True)
+    p = prime
+    cx = PrimitivePathComplex(G, max_degree=max_degree, prime=p, max_paths=max_paths)
+    c1 = PrimitivePathComplex(G1, max_degree=max_degree, prime=p, max_paths=max_paths)
+    c2 = PrimitivePathComplex(G2, max_degree=max_degree, prime=p, max_paths=max_paths)
+    through = cx.chain_top
+    flat1, flat2 = G1.flatten(), G2.flatten()
+    v1, e1 = set(flat1.vertices), set(flat1.edges)
+    v2, e2 = set(flat2.vertices), set(flat2.edges)
+
+    path_ok = True
+    path_details: Dict[int, int] = {}
+    for n in range(through + 1):
+        bad = 0
+        for path in cx.paths[n]:
+            in1 = all(v in v1 for v in path) and all((path[i], path[i + 1]) in e1
+                                                      for i in range(len(path) - 1))
+            in2 = all(v in v2 for v in path) and all((path[i], path[i + 1]) in e2
+                                                      for i in range(len(path) - 1))
+            if not (in1 or in2):
+                bad += 1
+                break
+        path_details[n] = bad
+        if bad:
+            path_ok = False
+
+    surj_ok = True
+    surj_details: Dict[int, Dict[str, Any]] = {}
+    for n in range(through + 1):
+        dim_g = cx.dim_omega(n)
+        if dim_g == 0:
+            surj_details[n] = {"dim_target": 0, "rank": 0, "ok": True}
+            continue
+        if cx.dim_omega(n) and len(cx.omega[n]) == 0:
+            rank = 0
+        else:
+            basis_g = [chain_to_vector(chn, cx.path_index[n], p) for chn in cx.omega[n]]
+            ambient = len(cx.paths[n])
+            imgs: List[List[int]] = []
+            for small in (c1, c2):
+                idx_g = cx.path_index[n]
+                for chn in small.omega[n]:
+                    vec = [0] * ambient
+                    for path, coef in chn.items():
+                        if path not in idx_g:
+                            raise ValueError("子图路径 %r 不在并图允许路径中" % (path,))
+                        vec[idx_g[path]] = (vec[idx_g[path]] + coef) % p
+                    coords = _solve_coords(basis_g, vec, ambient, p)
+                    if any(coords):
+                        imgs.append(coords)
+            rank = _rank(imgs, dim_g, p) if imgs else 0
+        ok = rank == dim_g
+        surj_details[n] = {"dim_target": dim_g, "rank": rank, "ok": ok}
+        if not ok:
+            surj_ok = False
+
+    return {
+        "holds": bool(path_ok and surj_ok),
+        "path_containment": bool(path_ok),
+        "surjective": bool(surj_ok),
+        "checked_through_degree": through,
+        "path_details": path_details,
+        "surj_details": surj_details,
+        "union": G,
+        "intersection": G0,
+    }
 
 
 # ===========================================================================
