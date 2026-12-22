@@ -161,8 +161,8 @@ conventions can yield different digraphs and should be explored in applications.
 The source code is available at <https://github.com/XJBQXMBT/hoi-toolkit> under the
 MIT licence. Documentation includes a full validation report, API reference,
 reproducible benchmarks, examples and a change log. The repository includes tests
-that run without external data, and a GitHub Actions workflow covering Python
-3.8–3.13. PathHomFast is vendored under its MIT licence; no third-party datasets
+that run without external data, and a GitHub Actions workflow covering Python 3.8–3.13 that passes on all six
+matrix jobs. PathHomFast is vendored under its MIT licence; no third-party datasets
 are redistributed.
 
 # Acknowledgements

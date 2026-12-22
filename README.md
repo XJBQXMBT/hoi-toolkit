@@ -74,6 +74,7 @@ export PYTHONPATH=/path/to/hoi_toolkit_repo
   基准、限制）、[`docs/api_reference.md`](docs/api_reference.md)、
   [`paper/paper.md`](paper/paper.md)（软件论文草稿）、[`CHANGELOG.md`](CHANGELOG.md)、
   [`CITATION.cff`](CITATION.cff)、GitHub Actions CI（Python 3.8–3.13）。
+  CI 已实跑通过：run `51010260541`（6/6 jobs Success；3.8/3.9 使用 ubuntu-22.04，3.10–3.13 使用 ubuntu-latest）。
 
 > 诚实说明：工具已补齐到可投稿软件论文的工程与验证水平，但**尚未发表**；
 > 仍需 GitHub Release/Zenodo DOI 与同行评审。详细边界见下方“已知边界”与验证报告。
@@ -323,7 +324,7 @@ python examples/figure_roundtrip.py  # 已知超图 → 数据 → 盲估 → �
 | 系数域 | `F_p`（默认 `p=1000003`，快）与 `Q`（精确特征 0，较慢）可选；不支持 Z/其它域/环；小素数可能受扭元影响 |
 | 性能 | 同调计算瓶颈是允许路径数（随次数/度数指数增长）；默认预算 200,000 条/维；旧版估计器仍是纯 Python，物种 > 8 或 `max_factors=3` 明显变慢 |
 | 同伦/相对 | 提供单步 H-同伦见证与诱导映射；不提供多步同伦搜索；相对同调只返回 Betti 数，不返回代表闭链 |
-| 平台 | 在 Windows + CPython 3.13 验证；CI 配置覆盖 Python 3.8–3.13（Linux） |
+| 平台 | 本地 Windows + CPython 3.13 验证；GitHub Actions 实跑通过 Linux Python 3.8–3.13（6/6 jobs） |
 
 **不适用**：通用点云持久同调（请用 GUDHI / Ripser）；六阶以上相互作用；绝对丰度重建。
 
