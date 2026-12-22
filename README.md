@@ -24,12 +24,39 @@
 ## 安装
 
 ```bash
+# 1) 直接从 GitHub 安装（推荐分享；固定到版本标签，结果可复现）
+pip install "git+https://github.com/XJBQXMBT/hoi-toolkit.git@v0.6.0"
+
+# 2) 克隆后本地可编辑安装
+git clone https://github.com/XJBQXMBT/hoi-toolkit.git
+cd hoi-toolkit
 pip install -e .
-# 或直接使用（无需安装）
-export PYTHONPATH=/path/to/hoi_toolkit_repo
+
+# 3) 不安装，直接以源码目录使用
+export PYTHONPATH=/path/to/hoi-toolkit
 ```
 
 要求 Python ≥ 3.8，**无第三方依赖**。
+
+安装后验证与最小调用：
+
+```bash
+python -m hoi_toolkit primitive --demo 7.2 --max-degree 2
+python -m hoi_toolkit primitive --demo 3.5 --field Q --generators
+```
+
+Python 中使用：
+
+```python
+from hoi_toolkit import HigherOrderDigraph, primitive_homology
+
+G = HigherOrderDigraph(vertices=[0, 1, 2],
+                       interactions=[(0, 1), (1, 2), (2, 0), (0, (1, 2))])
+print(primitive_homology(G, max_degree=2).betti)  # {0: 1, 1: 1, 2: 0}
+```
+
+> 分享/引用：仓库 <https://github.com/XJBQXMBT/hoi-toolkit>，版本标签 `v0.6.0`，
+> 许可证 MIT。`CITATION.cff` 已包含引用元数据。
 
 ## 0.6 更新：精确有理数域 Q、超边 CLI 与独立持续验证
 
