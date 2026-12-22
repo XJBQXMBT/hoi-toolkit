@@ -22,19 +22,3 @@
 
 - PNAS 论文补充材料（Data S1 等）
 - Hu et al., *Science* 2022, 378:85–89 的补充材料（六菌群落数据）
-</EOF
-cat > .gitignore <<'EOF'
-__pycache__/
-*.py[cod]
-*.egg-info/
-build/
-dist/
-.venv/
-venv/
-results/
-.pytest_cache/
-.DS_Store
-Thumbs.db
-*.rds
-*.csv
-!tests/fixtures/*.csv

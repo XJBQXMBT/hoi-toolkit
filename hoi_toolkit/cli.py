@@ -288,11 +288,7 @@ def cmd_primitive(args):
     if args.graph:
         with open(args.graph, encoding="utf-8-sig") as f:
             data = json.load(f)
-        if isinstance(data, dict):
-            G = HigherOrderDigraph(vertices=data.get("vertices", []),
-                                   interactions=data.get("interactions", []))
-        else:
-            G = HigherOrderDigraph(interactions=data)
+        G = HigherOrderDigraph.from_dict(data)
     else:
         demo = args.demo
         if demo == "3.5":

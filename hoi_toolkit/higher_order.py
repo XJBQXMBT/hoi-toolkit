@@ -205,11 +205,16 @@ class HigherOrderDigraph:
 
     @classmethod
     def from_terms(cls, terms: Iterable[Any], *, auto_close: bool = True, validate: bool = True) -> "HigherOrderDigraph":
-        """从任意混合的项集合构造（基础顶点与交互项混在一起即可）。"""
+        """从任意混合的项集合构造（基础顶点与交互项混在一起即可）。
+
+        排序使用 ``(interaction_order, repr)``，保证同一个项集合在不同进程/哈希种子下
+        得到相同的顶点顺序与展平图顺序（可复现性）。
+        """
+        ordered = sorted({_normalize_term(t) for t in terms},
+                         key=lambda t: (interaction_order(t), repr(t)))
         verts: List[Any] = []
         inters: List[Any] = []
-        for t in terms:
-            nt = _normalize_term(t)
+        for nt in ordered:
             if isinstance(nt, tuple):
                 inters.append(nt)
             else:
@@ -353,6 +358,19 @@ class HigherOrderDigraph:
             "order": self.order,
         }
 
+    @classmethod
+    def from_dict(cls, data: Any) -> "HigherOrderDigraph":
+        """从 ``to_dict()`` 的结果（或交互列表）构造。
+
+        接受 ``{"vertices": [...], "interactions": [...]}``，也接受直接给出的交互项列表
+        （基础顶点自动从叶子收集）。
+        """
+        if isinstance(data, Mapping):
+            return cls(vertices=data.get("vertices", ()), interactions=data.get("interactions", ()))
+        if isinstance(data, (list, tuple)):
+            return cls(interactions=data)
+        raise TypeError("from_dict 需要 dict 或交互列表，收到 %r" % (type(data).__name__,))
+
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, HigherOrderDigraph):
             return NotImplemented
@@ -377,8 +395,22 @@ class FlatDigraph:
     """
 
     def __init__(self, vertices: Iterable[Any], edges: Iterable[Tuple[Any, Any]]) -> None:
-        self.vertices: Tuple[Any, ...] = tuple(vertices)
-        self.edges: Tuple[Tuple[Any, Any], ...] = tuple((a, b) for a, b in edges)
+        verts = tuple(vertices)
+        if len(set(verts)) != len(verts):
+            raise ValueError("FlatDigraph 顶点列表中不得有重复项")
+        dedup: List[Tuple[Any, Any]] = []
+        seen_edges = set()
+        for edge in edges:
+            try:
+                a, b = edge
+            except (TypeError, ValueError) as exc:
+                raise ValueError("边必须是二元组 (a, b)，收到 %r" % (edge,)) from exc
+            key = (a, b)
+            if key not in seen_edges:
+                seen_edges.add(key)
+                dedup.append(key)
+        self.vertices: Tuple[Any, ...] = verts
+        self.edges: Tuple[Tuple[Any, Any], ...] = tuple(dedup)
         vset = set(self.vertices)
         for a, b in self.edges:
             if a not in vset or b not in vset:

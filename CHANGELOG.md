@@ -1,0 +1,64 @@
+# Changelog
+
+All notable changes to `hoi-toolkit` are documented here. This project uses semantic
+versioning for its public API (`0.x` minor releases may still refine new modules).
+
+## 0.5.0 — 2026-12-22
+
+### Changed
+- Replaced the dense-RREF homology engine with an exact sparse `F_p` linear algebra
+  core (`hoi_toolkit/sparse_field.py`): incremental echelon bases, sparse kernel of
+  column matrices, coordinate solvers. Dense 10-node graphs no longer stall; 200-node
+  sparse graphs complete degree-2 homology in ~0.05 s.
+- Reworked `PrimitivePathComplex` around sparse boundary columns; `D[n]` remains
+  available as a lazily materialized dense compatibility view.
+- Reworked relative homology via the long exact sequence of a pair, persistence via
+  rank invariants, Mayer–Vietoris surjectivity checks, and induced chain/homology
+  maps to use the sparse kernel. All results match the previous implementation on
+  randomized cross-checks.
+- `FlatDigraph` now rejects duplicate vertices and deduplicates repeated edges.
+- `HigherOrderDigraph.from_terms` sorts deterministically; added `from_dict`.
+- `hyperedges_to_higher_order_digraph` now supports arbitrary tail length with an
+  explicit `bracketing` convention ("left" default, "right" optional), in addition
+  to the original 2/3-body encodings and JSON-style nested input.
+
+### Added
+- `skeleton_rank_invariant` and `barcode_rank_invariant`.
+- Deterministic Miller–Rabin validation of the coefficient prime.
+- Correct 0-path boundary convention (∂ of a vertex is 0).
+- Validation and benchmark suites:
+  - `tests/dense_reference.py` (independent dense reference implementation),
+  - `tests/test_sparse_field.py` (5 tests),
+  - `tests/test_validation.py` (15 tests: reference comparisons, Euler–Poincaré,
+    chain maps, H-homotopy invariance, Mayer–Vietoris, persistence consistency,
+    input robustness, hyperedge/JSON round-trip),
+  - `benchmarks/run_benchmarks.py` with `benchmarks/results.json`.
+- Publication materials: `docs/validation_report.md`, `docs/api_reference.md`,
+  `paper/paper.md`, `paper/paper.bib`, `CITATION.cff`, CI workflow.
+
+### Fixed
+- Composite `prime` values were not rejected; now `ValueError`.
+- `boundary_chain` returned a spurious 0-face for 0-paths; now zero.
+- Repeated edges could duplicate allowed paths; now deduplicated.
+- PNAS report regenerated with the sparse engine; results unchanged, runtime 0.25 s.
+
+## 0.4.0 — 2026-12-22
+
+### Added
+- Box product `box_product`, one-step H-homotopy witness, induced chain maps and
+  homology maps, Mayer–Vietoris condition checks, simulated-data end-to-end example.
+- PNAS three-species experiment (100 strains × 3 modes) and ecosystem survey.
+- `tests/test_higher_order.py` random-invariant checks.
+
+## 0.3.0 — 2026-12-22
+
+### Added
+- `HigherOrderDigraph`, `FlatDigraph`, primitive path complex `Ω_*`, primitive
+  homology, relative homology, skeleton persistence, paper examples and CLI
+  `primitive` subcommand.
+
+## 0.2.0 — 2026-12-22
+
+### Added
+- Baseline hypernetwork estimation, tree-complex homology (`IntComplex`), bundled
+  PathHomFast vendor code and correctness tests.

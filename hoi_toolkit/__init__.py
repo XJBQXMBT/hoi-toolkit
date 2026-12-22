@@ -34,7 +34,7 @@ from .intcomplex import IntComplex, leaves, boundary, weighted_trees
 from .report import render
 from .linalg import ridge, solve, rank, nullspace
 
-# ---- 0.3/0.4：高阶交互有向图 + 原始 GLMY 同调 ----
+# ---- 0.3–0.5：高阶交互有向图 + 原始 GLMY 同调 ----
 from .higher_order import (
     HigherOrderDigraph,
     FlatDigraph,
@@ -58,6 +58,8 @@ from .primitive_glmy import (
     primitive_homology,
     relative_homology,
     skeleton_persistence,
+    skeleton_rank_invariant,
+    barcode_rank_invariant,
     format_barcode,
     induced_chain_map,
     induced_homology_map,
@@ -71,7 +73,7 @@ from .paper_examples import (
 )
 from .conversion import hyperedges_to_higher_order_digraph
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     # 数据/估计/旧拓扑接口
@@ -90,7 +92,8 @@ __all__ = [
     "ComputationLimitError", "HomologyResult", "InducedHomologyMap",
     "PrimitivePathComplex",
     "primitive_homology", "relative_homology",
-    "skeleton_persistence", "format_barcode",
+    "skeleton_persistence", "skeleton_rank_invariant", "barcode_rank_invariant",
+    "format_barcode",
     "induced_chain_map", "induced_homology_map", "mayer_vietoris_conditions",
     # 论文示例
     "example_3_5", "example_6_2_pair", "example_6_9_excision", "example_7_2",

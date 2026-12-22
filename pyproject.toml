@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hoi-toolkit"
-version = "0.4.0"
-description = "高阶相互作用超网络估计 + 高阶交互有向图的原始 GLMY 同调工具包（零第三方依赖）"
+version = "0.5.0"
+description = "Exact primitive GLMY homology and interaction-order persistence for higher-order interaction digraphs; hypernetwork estimation toolkit (zero dependencies)"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
@@ -13,15 +13,28 @@ authors = [{ name = "hoi_toolkit contributors" }]
 keywords = ["high-order interaction", "hypernetwork", "path homology", "primitive GLMY homology", "higher-order interaction digraph", "skeleton persistence", "ecology"]
 classifiers = [
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/XJBQXMBT/hoi-toolkit"
+Source = "https://github.com/XJBQXMBT/hoi-toolkit"
+Issues = "https://github.com/XJBQXMBT/hoi-toolkit/issues"
+Changelog = "https://github.com/XJBQXMBT/hoi-toolkit/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest>=7"]
 
 [project.scripts]
 hoi = "hoi_toolkit.cli:main"

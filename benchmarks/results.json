@@ -1,0 +1,271 @@
+{
+  "environment": {
+    "python": "3.13.14",
+    "platform": "win32"
+  },
+  "homology": [
+    {
+      "n_vertices": 10,
+      "edge_probability": 0.5,
+      "max_degree": 2,
+      "n_edges": 41,
+      "path_counts": {
+        "0": 10,
+        "1": 41,
+        "2": 171,
+        "3": 720
+      },
+      "omega_dims": {
+        "0": 10,
+        "1": 41,
+        "2": 119
+      },
+      "betti": {
+        "0": 1,
+        "1": 0,
+        "2": 0
+      },
+      "time_median_s": 0.0041510999435558915
+    },
+    {
+      "n_vertices": 10,
+      "edge_probability": 0.5,
+      "max_degree": 3,
+      "n_edges": 41,
+      "path_counts": {
+        "0": 10,
+        "1": 41,
+        "2": 171,
+        "3": 720,
+        "4": 3003
+      },
+      "omega_dims": {
+        "0": 10,
+        "1": 41,
+        "2": 119,
+        "3": 310
+      },
+      "betti": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "time_median_s": 0.022115800064057112
+    },
+    {
+      "n_vertices": 20,
+      "edge_probability": 0.25,
+      "max_degree": 2,
+      "n_edges": 103,
+      "path_counts": {
+        "0": 20,
+        "1": 103,
+        "2": 543,
+        "3": 2862
+      },
+      "omega_dims": {
+        "0": 20,
+        "1": 103,
+        "2": 306
+      },
+      "betti": {
+        "0": 1,
+        "1": 0,
+        "2": 0
+      },
+      "time_median_s": 0.013269599992781878
+    },
+    {
+      "n_vertices": 20,
+      "edge_probability": 0.25,
+      "max_degree": 3,
+      "n_edges": 103,
+      "path_counts": {
+        "0": 20,
+        "1": 103,
+        "2": 543,
+        "3": 2862,
+        "4": 14990
+      },
+      "omega_dims": {
+        "0": 20,
+        "1": 103,
+        "2": 306,
+        "3": 644
+      },
+      "betti": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 4
+      },
+      "time_median_s": 0.07161929993890226
+    },
+    {
+      "n_vertices": 30,
+      "edge_probability": 0.15,
+      "max_degree": 2,
+      "n_edges": 138,
+      "path_counts": {
+        "0": 30,
+        "1": 138,
+        "2": 636,
+        "3": 2895
+      },
+      "omega_dims": {
+        "0": 30,
+        "1": 138,
+        "2": 238
+      },
+      "betti": {
+        "0": 1,
+        "1": 1,
+        "2": 21
+      },
+      "time_median_s": 0.008323400048539042
+    },
+    {
+      "n_vertices": 30,
+      "edge_probability": 0.15,
+      "max_degree": 3,
+      "n_edges": 138,
+      "path_counts": {
+        "0": 30,
+        "1": 138,
+        "2": 636,
+        "3": 2895,
+        "4": 13257
+      },
+      "omega_dims": {
+        "0": 30,
+        "1": 138,
+        "2": 238,
+        "3": 156
+      },
+      "betti": {
+        "0": 1,
+        "1": 1,
+        "2": 21,
+        "3": 0
+      },
+      "time_median_s": 0.04523059993516654
+    },
+    {
+      "n_vertices": 50,
+      "edge_probability": 0.08,
+      "max_degree": 2,
+      "n_edges": 200,
+      "path_counts": {
+        "0": 50,
+        "1": 200,
+        "2": 806,
+        "3": 3220
+      },
+      "omega_dims": {
+        "0": 50,
+        "1": 200,
+        "2": 167
+      },
+      "betti": {
+        "0": 1,
+        "1": 18,
+        "2": 10
+      },
+      "time_median_s": 0.007736100000329316
+    },
+    {
+      "n_vertices": 50,
+      "edge_probability": 0.08,
+      "max_degree": 3,
+      "n_edges": 200,
+      "path_counts": {
+        "0": 50,
+        "1": 200,
+        "2": 806,
+        "3": 3220,
+        "4": 12931
+      },
+      "omega_dims": {
+        "0": 50,
+        "1": 200,
+        "2": 167,
+        "3": 28
+      },
+      "betti": {
+        "0": 1,
+        "1": 18,
+        "2": 10,
+        "3": 0
+      },
+      "time_median_s": 0.059093100018799305
+    },
+    {
+      "n_vertices": 100,
+      "edge_probability": 0.04,
+      "max_degree": 2,
+      "n_edges": 378,
+      "path_counts": {
+        "0": 100,
+        "1": 378,
+        "2": 1408,
+        "3": 5289
+      },
+      "omega_dims": {
+        "0": 100,
+        "1": 378,
+        "2": 157
+      },
+      "betti": {
+        "0": 1,
+        "1": 134,
+        "2": 1
+      },
+      "time_median_s": 0.017670299974270165
+    },
+    {
+      "n_vertices": 200,
+      "edge_probability": 0.02,
+      "max_degree": 2,
+      "n_edges": 806,
+      "path_counts": {
+        "0": 200,
+        "1": 806,
+        "2": 3201,
+        "3": 12786
+      },
+      "omega_dims": {
+        "0": 200,
+        "1": 806,
+        "2": 201
+      },
+      "betti": {
+        "0": 1,
+        "1": 415,
+        "2": 0
+      },
+      "time_median_s": 0.047628299915231764
+    }
+  ],
+  "persistence": {
+    "graph": {
+      "order": 3,
+      "n_base_vertices": 10,
+      "n_interactions": 37
+    },
+    "rows": [
+      {
+        "degree": 0,
+        "n_levels": 4,
+        "n_bars": 22,
+        "time_median_s": 0.0022138000931590796
+      },
+      {
+        "degree": 1,
+        "n_levels": 4,
+        "n_bars": 1,
+        "time_median_s": 0.0034748000325635076
+      }
+    ]
+  }
+}
