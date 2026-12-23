@@ -141,6 +141,11 @@ m_{b,d} = R(b,d-1) − R(b-1,d-1) − R(b,d) + R(b-1,d)
    在 98 个随机层案例上逐一一致。
 7. **0.6 补全**：增加精确有理数域 `Q`（消除只能用小素数近似特征 0 的局限）、CLI 超边
    JSON 直接编码、稠密参考的持续秩不变量对照、诱导映射函子性检查与 CLI 端到端测试。
+8. **0.7 补全**：新增零依赖 MCP server（6 个只读工具；握手/版本回落、论文例、超边往返、
+   参数校验与 JSON-RPC 错误码共 5 项端到端测试）；新增 PyPI Trusted Publishing workflow
+   （OIDC，无长期 token）。本地隔离环境实测 `python -m build` 生成 wheel（约 153 KB）与
+   sdist（约 172 KB），`twine check` 通过；wheel 含 `hoi_toolkit/mcp_server.py` 与 `hoi-mcp`
+   入口，干净环境安装后握手与例 7.2 条形码正常。PyPI 首次上传需维护者完成网页授权。
 
 ---
 
@@ -249,16 +254,18 @@ python examples/simulated_end_to_end.py
 | 项目 | 状态 |
 |---|---|
 | OSI 许可证（MIT） | ✅ 仓库根 `LICENSE`；内嵌 PathHomFast 的 MIT 许可见 `NOTICE.md` |
-| 安装与版本 | ✅ `pyproject.toml`，零第三方依赖；GitHub Actions 已在 Python 3.8–3.13 实际执行 `pip install -e ".[dev]"` 并全部通过；本机 Python 缺 setuptools，未本地构建 wheel |
-| 公开 API 文档 | ✅ `README.md`、`docs/api_reference.md` |
+| 安装与版本 | ✅ `pyproject.toml`，零第三方依赖；GitHub Actions 已在 Python 3.8–3.13 实际执行 `pip install -e ".[dev]"` 并全部通过；本地隔离构建环境实测 `python -m build`（wheel + sdist，`twine check` 通过）并在干净 venv 安装 wheel 验证 `hoi-mcp` 正常 |
+| 公开 API 文档 | ✅ `README.md`、`docs/api_reference.md`、`docs/mcp_server.md`、`docs/publishing.md` |
 | 方法与正确性文档 | ✅ 本文件 + 论文中文译本 + 代码 docstring |
 | 自动化测试 | ✅ 90 项，覆盖数学不变量、外部交叉校验、Q 模式、CLI、MCP server 与输入鲁棒性 |
 | CI | ✅ `.github/workflows/ci.yml`（3.8/3.9 on ubuntu-22.04，3.10–3.13 on ubuntu-latest；0.7.0 run 51223691945 6/6 jobs Success） |
 | 可复现性能基准 | ✅ `benchmarks/run_benchmarks.py` + `benchmarks/results.json` |
 | 示例与教程 | ✅ `examples/`（论文示例、模拟 E2E） |
+| MCP server（AI 工具调用） | ✅ 零依赖 stdio + 6 个只读工具；`tests/test_mcp_server.py` 5 项通过；本机 WorkBuddy `~/.workbuddy/mcp.json` 已配置待 Trust |
+| PyPI 发布 | ⏳ workflow 就绪、本地构建验证通过；等待维护者在 PyPI 添加 pending trusted publisher 并发布 GitHub Release 后自动上传 |
 | 变更记录与引用 | ✅ `CHANGELOG.md`、`CITATION.cff` |
 | 软件论文草稿 | ✅ `paper/paper.md` + `paper/paper.bib`（待投稿） |
-| GitHub Release / Zenodo DOI | ⬜ 需在 GitHub 打 tag 并归档后才能获得 |
+| GitHub Release / Zenodo DOI | ⚠️ tag `v0.7.0` 已推送；GitHub Release 页面与 Zenodo DOI 尚未创建 |
 | 同行评审 | ⬜ 投稿后由期刊完成 |
 
 > 说明：本报告用于支撑“工具本身可发表”的工程目标，不表示已经发表或已获同行评议。

@@ -3,6 +3,14 @@
 All notable changes to `hoi-toolkit` are documented here. This project uses semantic
 versioning for its public API (`0.x` minor releases may still refine new modules).
 
+## Unreleased
+
+### Added
+- PyPI Trusted Publishing workflow (`.github/workflows/publish.yml`): on GitHub
+  Release or manual dispatch it builds the sdist and wheel, runs `twine check`, and
+  publishes to PyPI via OIDC without any long-lived API token. Step-by-step setup is
+  documented in `docs/publishing.md`.
+
 ## 0.7.0 — 2026-12-23
 
 ### Added

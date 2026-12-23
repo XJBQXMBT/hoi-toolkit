@@ -24,7 +24,10 @@
 ## 安装
 
 ```bash
-# 1) 直接从 GitHub 安装（推荐分享；固定到版本标签，结果可复现）
+# 0) 从 PyPI 安装（Trusted Publishing 已配置；发布状态见 https://pypi.org/project/hoi-toolkit/）
+pip install hoi-toolkit
+
+# 1) 直接从 GitHub 安装（无需等 PyPI；固定到版本标签，结果可复现）
 pip install "git+https://github.com/XJBQXMBT/hoi-toolkit.git@v0.7.0"
 
 # 2) 克隆后本地可编辑安装
@@ -37,6 +40,10 @@ export PYTHONPATH=/path/to/hoi-toolkit
 ```
 
 要求 Python ≥ 3.8，**无第三方依赖**。
+
+> PyPI 首次发布需要维护者在 PyPI 配置 pending trusted publisher 并在 GitHub 创建 Release
+> （步骤见 [`docs/publishing.md`](docs/publishing.md)）；若 `pip install hoi-toolkit` 尚返回 404，
+> 请先用上面第 1 种 GitHub 标签方式安装。
 
 > 若安装时遇到 `No matching distribution found for setuptools>=61`，通常是 pip 镜像源
 > 缺少构建依赖。可临时改用官方源：在命令末尾加 `--index-url https://pypi.org/simple`。
@@ -114,6 +121,9 @@ primitive_homology，并解释 β1 生成元。" 完整说明（协议版本、�
   超边图往返、非法参数、未知工具/方法、坏 JSON、批量请求拒绝、直接脚本路径启动）。
 - 文档：[`docs/mcp_server.md`](docs/mcp_server.md)；测试总数 **90 项**。
   GitHub Actions 实跑通过：run `51223691945`（Python 3.8–3.13，6/6 jobs Success）。
+- 发布：新增 `.github/workflows/publish.yml`（GitHub Release 或手动触发 → `python -m build`
+  + `twine check` → PyPI Trusted Publishing / OIDC，无需 API token）；本地实测构建并安装 wheel
+  验证通过；首次上传的网页授权与触发步骤见 [`docs/publishing.md`](docs/publishing.md)。
 
 ## 0.6 更新：精确有理数域 Q、超边 CLI 与独立持续验证
 
@@ -420,7 +430,7 @@ python examples/figure_roundtrip.py  # 已知超图 → 数据 → 盲估 → �
 
 - 模拟数据端到端：`python examples/simulated_end_to_end.py`（4 物种 ODE 含 2 阶交互 → 80 单元含噪时序 → 估计 6/6 条超边 → HOI 同调 `β={0:1,1:1,2:0}`）。
 - PNAS 三菌实数据报告：`experiments/pnas_bacteria/pnas_hoi_report.md`（复现脚本与缓存数据见同目录 `README.md`）。
-- 正确性验证报告：`docs/validation_report.md`；API 参考：`docs/api_reference.md`；MCP 指南：`docs/mcp_server.md`；性能基准：`benchmarks/results.json`。
+- 正确性验证报告：`docs/validation_report.md`；API 参考：`docs/api_reference.md`；MCP 指南：`docs/mcp_server.md`；发布指南：`docs/publishing.md`；性能基准：`benchmarks/results.json`。
 - 软件论文草稿（JOSS 风格）：`paper/paper.md` + `paper/paper.bib`；引用信息：`CITATION.cff`；变更记录：`CHANGELOG.md`。
 - 现有工具包调研（GLMY / 路径同调 / 高阶网络 / 许可 / 可复用性）：`docs/ecosystem_survey.md`。
 
