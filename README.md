@@ -113,6 +113,7 @@ primitive_homology，并解释 β1 生成元。" 完整说明（协议版本、�
 - 新增 `tests/test_mcp_server.py`（5 项端到端：协议握手与版本回落、全部 6 个工具与论文例 3.5/6.2/7.2、
   超边图往返、非法参数、未知工具/方法、坏 JSON、批量请求拒绝、直接脚本路径启动）。
 - 文档：[`docs/mcp_server.md`](docs/mcp_server.md)；测试总数 **90 项**。
+  GitHub Actions 实跑通过：run `51223691945`（Python 3.8–3.13，6/6 jobs Success）。
 
 ## 0.6 更新：精确有理数域 Q、超边 CLI 与独立持续验证
 

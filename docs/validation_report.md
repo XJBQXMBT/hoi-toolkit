@@ -3,7 +3,7 @@
 - 日期：2026-12-23
 - 版本：`0.7.0`
 - 对应理论：Dong–Zhong–Li, *Primitive GLMY Homology of Higher-Order Interaction Digraphs*
-- 验证环境：Windows + CPython 3.13.12；GitHub Actions 实跑通过 Linux + Python 3.8–3.13（run 51010260541，6/6 jobs Success）
+- 验证环境：Windows + CPython 3.13.12；GitHub Actions 实跑通过 Linux + Python 3.8–3.13（0.7.0: run 51223691945，6/6 jobs Success；0.6.0: run 51010260541，6/6 jobs Success）
 - 结论：**核心数学计算、论文全部示例、随机化对照与 MCP 工具层均通过；工具达到可投稿软件论文（software paper）的工程完整度**。但尚未经过同行评审，也未在 PyPI 发布正式版本；这两项属于发表流程而非代码缺口。
 
 ---
@@ -253,7 +253,7 @@ python examples/simulated_end_to_end.py
 | 公开 API 文档 | ✅ `README.md`、`docs/api_reference.md` |
 | 方法与正确性文档 | ✅ 本文件 + 论文中文译本 + 代码 docstring |
 | 自动化测试 | ✅ 90 项，覆盖数学不变量、外部交叉校验、Q 模式、CLI、MCP server 与输入鲁棒性 |
-| CI | ✅ `.github/workflows/ci.yml`（3.8/3.9 on ubuntu-22.04，3.10–3.13 on ubuntu-latest；run 51010260541 6/6 jobs Success） |
+| CI | ✅ `.github/workflows/ci.yml`（3.8/3.9 on ubuntu-22.04，3.10–3.13 on ubuntu-latest；0.7.0 run 51223691945 6/6 jobs Success） |
 | 可复现性能基准 | ✅ `benchmarks/run_benchmarks.py` + `benchmarks/results.json` |
 | 示例与教程 | ✅ `examples/`（论文示例、模拟 E2E） |
 | 变更记录与引用 | ✅ `CHANGELOG.md`、`CITATION.cff` |
