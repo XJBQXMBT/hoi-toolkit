@@ -73,7 +73,7 @@ from .paper_examples import (
 )
 from .conversion import hyperedges_to_higher_order_digraph
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 __all__ = [
     # 数据/估计/旧拓扑接口

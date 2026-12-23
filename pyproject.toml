@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hoi-toolkit"
-version = "0.6.0"
-description = "Exact primitive GLMY homology and interaction-order persistence for higher-order interaction digraphs; hypernetwork estimation toolkit (zero dependencies)"
+version = "0.7.0"
+description = "Exact primitive GLMY homology and interaction-order persistence for higher-order interaction digraphs, with a zero-dependency MCP server for AI tool calling"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 authors = [{ name = "hoi_toolkit contributors" }]
-keywords = ["high-order interaction", "hypernetwork", "path homology", "primitive GLMY homology", "higher-order interaction digraph", "skeleton persistence", "ecology"]
+keywords = ["high-order interaction", "hypernetwork", "path homology", "primitive GLMY homology", "higher-order interaction digraph", "skeleton persistence", "MCP server", "Model Context Protocol", "AI tools", "ecology"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.8",
@@ -38,6 +38,7 @@ dev = ["pytest>=7"]
 
 [project.scripts]
 hoi = "hoi_toolkit.cli:main"
+hoi-mcp = "hoi_toolkit.mcp_server:main"
 
 [tool.setuptools]
 packages = ["hoi_toolkit", "hoi_toolkit.vendor", "hoi_toolkit.vendor.pathhomfast"]

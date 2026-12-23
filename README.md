@@ -1,6 +1,6 @@
 # hoi_toolkit
 
-从时间序列估计**高阶相互作用超网络**，并计算它的拓扑形状；0.3 起内置**高阶交互有向图 + 原始 GLMY 同调**（论文 Dong–Zhong–Li）的计算引擎。零第三方依赖，纯 Python 标准库。
+从时间序列估计**高阶相互作用超网络**，并计算它的拓扑形状；0.3 起内置**高阶交互有向图 + 原始 GLMY 同调**（论文 Dong–Zhong–Li）的计算引擎；0.7 起附带**零依赖 MCP server**，Claude Desktop / Cursor / WorkBuddy 等 AI 客户端可直接把同调计算当工具调用。零第三方依赖，纯 Python 标准库。
 
 ```
 物种 × 时间  ──►  独立增长 + 相互作用  ──►  超网络（节点/边/超边）  ──►  Betti 数 · 持久条码
@@ -25,7 +25,7 @@
 
 ```bash
 # 1) 直接从 GitHub 安装（推荐分享；固定到版本标签，结果可复现）
-pip install "git+https://github.com/XJBQXMBT/hoi-toolkit.git@v0.6.0"
+pip install "git+https://github.com/XJBQXMBT/hoi-toolkit.git@v0.7.0"
 
 # 2) 克隆后本地可编辑安装
 git clone https://github.com/XJBQXMBT/hoi-toolkit.git
@@ -59,8 +59,60 @@ G = HigherOrderDigraph(vertices=[0, 1, 2],
 print(primitive_homology(G, max_degree=2).betti)  # {0: 1, 1: 1, 2: 0}
 ```
 
-> 分享/引用：仓库 <https://github.com/XJBQXMBT/hoi-toolkit>，版本标签 `v0.6.0`，
+> 分享/引用：仓库 <https://github.com/XJBQXMBT/hoi-toolkit>，版本标签 `v0.7.0`，
 > 许可证 MIT。`CITATION.cff` 已包含引用元数据。
+
+## 在 AI 应用里使用（MCP server）
+
+0.7 起附带一个**零第三方依赖的 MCP（Model Context Protocol）server**（`hoi_toolkit/mcp_server.py`），
+通过 stdio 暴露 6 个只读工具，AI 客户端可直接调用，无需自己写 Python：
+
+| 工具 | 作用 |
+|---|---|
+| `validate_higher_order_digraph` | 校验图：阶数、各阶数量、是否向下封闭、展平规模 |
+| `flatten_higher_order_digraph` | 返回关联展平有向图 `D(G)` |
+| `primitive_homology` | 原始 GLMY 同调 `H_n(G)`：Betti 数、`Ω_n` 维数、可选生成元；`field="Fp"/"Q"` |
+| `relative_homology` | 相对同调 `H_n(G, G0)`（要求 `G0` 是 `G` 的子对象） |
+| `skeleton_persistence` | 骨架过滤持续条形码（如例 7.2：`{[1,∞], [2,∞]x2}`） |
+| `hyperedges_homology` | 有向超边 `{tail, head, sign, weight}` → HOI 图 → 同调/持续条形码；可返回编码后的图定义 |
+
+**客户端配置**（Claude Desktop `claude_desktop_config.json`、Cursor `.cursor/mcp.json`、
+WorkBuddy 自定义连接器均为此格式；先 `pip install` 上述 v0.7.0）：
+
+```json
+{
+  "mcpServers": {
+    "hoi-toolkit": {
+      "command": "python",
+      "args": ["-m", "hoi_toolkit.mcp_server"]
+    }
+  }
+}
+```
+
+不安装也可直接指向脚本：`"args": ["<仓库路径>/hoi_toolkit/mcp_server.py"]`。
+Windows 下若 `python` 不在 PATH，把 `command` 换成 `python.exe` 的完整路径。
+WorkBuddy 可写入 `%USERPROFILE%\.workbuddy\mcp.json` 的 `mcpServers`，再在连接器管理页对其点「信任」。
+
+启动方式等价：`python -m hoi_toolkit.mcp_server`、`hoi-mcp`（安装后命令）、
+`python -m hoi_toolkit mcp`，或直接运行 `hoi_toolkit/mcp_server.py`。
+
+示例指令："先 validate 这个图 `{...}`，再用 max_degree=2、with_generators=true 跑
+primitive_homology，并解释 β1 生成元。" 完整说明（协议版本、输入格式、限制、错误码）见
+[`docs/mcp_server.md`](docs/mcp_server.md)。
+
+## 0.7 更新：零依赖 MCP server（AI 工具调用）
+
+- 新增 `hoi_toolkit/mcp_server.py`：纯标准库 MCP stdio server（JSON-RPC 2.0，逐行 UTF-8），
+  支持 `initialize` / `ping` / `tools/list` / `tools/call`，协议版本 2024-11-05 / 2025-03-26 / 2025-06-18。
+- 6 个只读工具：`validate_higher_order_digraph`、`flatten_higher_order_digraph`、
+  `primitive_homology`、`relative_homology`、`skeleton_persistence`、`hyperedges_homology`；
+  `field="Fp"` 与 `field="Q"` 均可用，结果同时返回文本 JSON 与 `structuredContent`。
+- 边界保护：`max_degree` 限 1–6、`max_paths` 上限 2,000,000、路径超预算返回 `isError` 而非卡死；
+  未知工具/方法、坏 JSON 按 JSON-RPC 错误码返回，协议消息不混入 stdout 日志。
+- 新增 `tests/test_mcp_server.py`（5 项端到端：协议握手与版本回落、全部 6 个工具与论文例 3.5/6.2/7.2、
+  超边图往返、非法参数、未知工具/方法、坏 JSON、批量请求拒绝、直接脚本路径启动）。
+- 文档：[`docs/mcp_server.md`](docs/mcp_server.md)；测试总数 **90 项**。
 
 ## 0.6 更新：精确有理数域 Q、超边 CLI 与独立持续验证
 
@@ -79,7 +131,7 @@ print(primitive_homology(G, max_degree=2).betti)  # {0: 1, 1: 1, 2: 0}
   - 有理数域线性代数与 `Fraction` 稠密 RREF 60 个随机矩阵 0 差异；`Q` 模式全链路测试；
   - 诱导同调映射函子性验证（含额外连通分量的图 `G⊂H`，验证 `g_* f_* = Id`）；
   - CLI 端到端测试（JSON 输出、超边输入、Q 域、非法素数/参数冲突拒绝）。
-- 当前测试总数 **85 项**（`test_correctness` 28 + `test_toolkit` 6 + `test_higher_order` 21 +
+- 0.6 时测试总数 **85 项**（`test_correctness` 28 + `test_toolkit` 6 + `test_higher_order` 21 +
   `test_validation` 20 + `test_sparse_field` 6 + `test_simulated_end_to_end` 1 + `test_cli` 3）。
 
 ## 0.5 更新：精确稀疏引擎、验证套件与可发表材料（历史）
@@ -295,13 +347,14 @@ python tests/test_sparse_field.py   # 稀疏 F_p/Q 线性代数（6 项）
 python tests/test_validation.py     # 独立稠密参考 + 代数不变量 + 持续/Q 一致性（20 项）
 python tests/test_higher_order.py   # 高阶交互有向图 + 原始 GLMY 同调（21 项）
 python tests/test_cli.py            # CLI 端到端（3 项）
+python tests/test_mcp_server.py     # MCP server 端到端（5 项）
 python tests/test_simulated_end_to_end.py  # 模拟数据端到端（1 项）
 python tests/test_correctness.py    # 原有估计/拓扑（28 项）
 python tests/test_toolkit.py        # 旧接口冒烟（6 项）
 # 或：python -m pytest -q
 ```
 
-全部 **85 项**测试通过；详细验证矩阵、对照与复现命令见
+全部 **90 项**测试通过；详细验证矩阵、对照与复现命令见
 [`docs/validation_report.md`](docs/validation_report.md)。要点：
 
 - 独立稠密参考实现（`tests/dense_reference.py`，不使用稀疏引擎）：70 个随机有向图，
@@ -313,7 +366,9 @@ python tests/test_toolkit.py        # 旧接口冒烟（6 项）
   链映射交换关系、H-同伦不变性、Mayer–Vietoris 条件（含反例拒绝）、
   条形码 ↔ 秩不变量互相重建；
 - 性能基准：`python benchmarks/run_benchmarks.py --out benchmarks/results.json`
-  （200 节点稀疏图 degree-2 同调约 0.04 s；稠密 10 节点约 0.006 s）。
+  （200 节点稀疏图 degree-2 同调约 0.04 s；稠密 10 节点约 0.006 s）；
+- MCP server：子进程端到端验证协议握手/版本回落、6 个工具（例 3.5/6.2/7.2 数值一致）、
+  超边图往返、参数校验与 JSON-RPC 错误码（`tests/test_mcp_server.py`，5 项）。
 
 每一层都用**已知答案**检验，不靠"看起来合理"：
 
@@ -350,12 +405,13 @@ python examples/figure_roundtrip.py  # 已知超图 → 数据 → 盲估 → �
 
 | 项 | 状态 |
 |---|---|
-| API | `0.6.x` 新模块仍可能微调；0.2 原有接口保持兼容 |
-| 测试覆盖 | 全部 85 项；`six.py`/`fourway.py`/`triad.py`/`six_fit.py` 未纳入测试 |
+| API | `0.7.x` 新模块仍可能微调；0.2 原有接口保持兼容 |
+| 测试覆盖 | 全部 90 项；`six.py`/`fourway.py`/`triad.py`/`six_fit.py` 未纳入测试 |
 | 系数域 | `F_p`（默认 `p=1000003`，快）与 `Q`（精确特征 0，较慢）可选；不支持 Z/其它域/环；小素数可能受扭元影响 |
 | 性能 | 同调计算瓶颈是允许路径数（随次数/度数指数增长）；默认预算 200,000 条/维；旧版估计器仍是纯 Python，物种 > 8 或 `max_factors=3` 明显变慢 |
 | 同伦/相对 | 提供单步 H-同伦见证与诱导映射；不提供多步同伦搜索；相对同调只返回 Betti 数，不返回代表闭链 |
 | 平台 | 本地 Windows + CPython 3.13 验证；GitHub Actions 实跑通过 Linux Python 3.8–3.13（6/6 jobs） |
+| MCP | stdio + `tools` 能力（6 个只读工具，顺序处理）；不提供 resources/prompts；`max_degree` ≤ 6、`max_paths` ≤ 2,000,000；相对同调不返回生成元 |
 
 **不适用**：通用点云持久同调（请用 GUDHI / Ripser）；六阶以上相互作用；绝对丰度重建。
 
@@ -363,7 +419,7 @@ python examples/figure_roundtrip.py  # 已知超图 → 数据 → 盲估 → �
 
 - 模拟数据端到端：`python examples/simulated_end_to_end.py`（4 物种 ODE 含 2 阶交互 → 80 单元含噪时序 → 估计 6/6 条超边 → HOI 同调 `β={0:1,1:1,2:0}`）。
 - PNAS 三菌实数据报告：`experiments/pnas_bacteria/pnas_hoi_report.md`（复现脚本与缓存数据见同目录 `README.md`）。
-- 正确性验证报告：`docs/validation_report.md`；API 参考：`docs/api_reference.md`；性能基准：`benchmarks/results.json`。
+- 正确性验证报告：`docs/validation_report.md`；API 参考：`docs/api_reference.md`；MCP 指南：`docs/mcp_server.md`；性能基准：`benchmarks/results.json`。
 - 软件论文草稿（JOSS 风格）：`paper/paper.md` + `paper/paper.bib`；引用信息：`CITATION.cff`；变更记录：`CHANGELOG.md`。
 - 现有工具包调研（GLMY / 路径同调 / 高阶网络 / 许可 / 可复用性）：`docs/ecosystem_survey.md`。
 

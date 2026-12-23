@@ -1,10 +1,10 @@
-# 正确性、性能与可用性验证报告（hoi_toolkit 0.6.0）
+# 正确性、性能与可用性验证报告（hoi_toolkit 0.7.0）
 
-- 日期：2026-12-22
-- 版本：`0.6.0`
+- 日期：2026-12-23
+- 版本：`0.7.0`
 - 对应理论：Dong–Zhong–Li, *Primitive GLMY Homology of Higher-Order Interaction Digraphs*
 - 验证环境：Windows + CPython 3.13.12；GitHub Actions 实跑通过 Linux + Python 3.8–3.13（run 51010260541，6/6 jobs Success）
-- 结论：**核心数学计算、论文全部示例与随机化对照均通过；工具达到可投稿软件论文（software paper）的工程完整度**。但尚未经过同行评审，也未在 PyPI 发布正式版本；这两项属于发表流程而非代码缺口。
+- 结论：**核心数学计算、论文全部示例、随机化对照与 MCP 工具层均通过；工具达到可投稿软件论文（software paper）的工程完整度**。但尚未经过同行评审，也未在 PyPI 发布正式版本；这两项属于发表流程而非代码缺口。
 
 ---
 
@@ -24,6 +24,7 @@
 | Mayer–Vietoris 条件自动校验 | ✅ | `mayer_vietoris_conditions` |
 | 骨架过滤持续同调：秩不变量与条形码 | ✅ | `skeleton_rank_invariant`、`skeleton_persistence` |
 | 超边 → HOI 图的数据桥 | ✅（1–m 阶主动左结合/右结合，有文档） | `hyperedges_to_higher_order_digraph` |
+| MCP server（AI 工具调用，stdio，6 个只读工具） | ✅ | `hoi_toolkit/mcp_server.py` |
 
 **未实现 / 明确非目标**：Künneth 公式、Eilenberg–Steenrod 公理自动验证、稳定性估计、
 多步 H-同伦的全局搜索、相对同调代表闭链、一般环（含挠元）系数、六阶以上超边专用编码。
@@ -110,6 +111,7 @@ m_{b,d} = R(b,d-1) − R(b-1,d-1) − R(b,d) + R(b-1,d)
 | 非平凡诱导同调秩 | 3-圈嵌入两个不交 3-圈，`H_1` 映射像秩 = 1 | 1 组 | 通过 |
 | 诱导映射函子性 | 含额外连通分量的图 `G⊂H`，构造收缩 g 使 `g∘f=Id`，验证 `g_* f_* = I`（次数 0,1） | 10 图（跳过退化） | 通过 |
 | CLI 端到端 | `python -m hoi_toolkit primitive` 的 JSON 输出、`--hyperedges`、`--field Q`、非法素数/参数冲突拒绝 | 3 组 | 通过 |
+| MCP server 端到端 | 子进程 stdio JSON-RPC：握手与版本回落、6 个工具（例 3.5/6.2/7.2）、超边图往返、参数校验、错误码、直接脚本启动 | 5 项 | 通过 |
 | Mayer–Vietoris | 不交并条件成立、例 6.9 条件成立；跨子图路径反例被拒绝；维数正合关系逐次检查 | 3 组 | 通过 |
 | 持续条形码 | 随机 HOI 图（2–3 阶）：条形码重建秩不变量 = 直接计算的秩不变量；末端存活数 = Betti 数 | 25 图 × 2 次 | 通过 |
 | 持续秩不变量（稠密参考） | 独立稠密实现按定义计算骨架过滤的 `R(i,j)`，与稀疏实现对 18 个随机 HOI 图 × 2 个次数逐项比对 | 36 个案例 | 0 差异 |
@@ -123,7 +125,7 @@ m_{b,d} = R(b,d-1) − R(b-1,d-1) − R(b,d) + R(b-1,d)
 **测试总数**：`tests/test_correctness.py` 28 + `tests/test_toolkit.py` 6 +
 `tests/test_higher_order.py` 21 + `tests/test_validation.py` 20 +
 `tests/test_sparse_field.py` 6 + `tests/test_simulated_end_to_end.py` 1 +
-`tests/test_cli.py` 3 = **85 项**。
+`tests/test_cli.py` 3 + `tests/test_mcp_server.py` 5 = **90 项**。
 
 ### 3.1 0.5.0/0.6.0 修复与补全的隐患
 
@@ -207,6 +209,9 @@ m_{b,d} = R(b,d-1) − R(b-1,d-1) − R(b,d) + R(b-1,d)
 5. **编码约定**：多体超边的括号方式不唯一，不同约定产生不同的 HOI 图与可能不同的同调；
    工具只固定并文档化一种约定，使用前应做敏感性分析。
 6. **数据**：仓库不包含 PNAS/六菌原始数据；PNAS 复现依赖工作区外的数据目录与缓存。
+7. **MCP server**：仅实现 stdio 传输与 `tools` 能力（6 个只读工具），不提供 resources/prompts；
+   单进程顺序处理，长计算会阻塞后续请求；工具层把 `max_degree` 限制在 1–6、`max_paths` 限制在
+   2,000,000 并以 `isError` 报错，不静默截断。
 
 ---
 
@@ -220,6 +225,7 @@ python tests/test_higher_order.py
 python tests/test_correctness.py
 python tests/test_toolkit.py
 python tests/test_cli.py
+python tests/test_mcp_server.py
 python tests/test_simulated_end_to_end.py
 # 或（安装 pytest 后）
 python -m pytest -q
@@ -246,7 +252,7 @@ python examples/simulated_end_to_end.py
 | 安装与版本 | ✅ `pyproject.toml`，零第三方依赖；GitHub Actions 已在 Python 3.8–3.13 实际执行 `pip install -e ".[dev]"` 并全部通过；本机 Python 缺 setuptools，未本地构建 wheel |
 | 公开 API 文档 | ✅ `README.md`、`docs/api_reference.md` |
 | 方法与正确性文档 | ✅ 本文件 + 论文中文译本 + 代码 docstring |
-| 自动化测试 | ✅ 85 项，覆盖数学不变量、外部交叉校验、Q 模式、CLI 与输入鲁棒性 |
+| 自动化测试 | ✅ 90 项，覆盖数学不变量、外部交叉校验、Q 模式、CLI、MCP server 与输入鲁棒性 |
 | CI | ✅ `.github/workflows/ci.yml`（3.8/3.9 on ubuntu-22.04，3.10–3.13 on ubuntu-latest；run 51010260541 6/6 jobs Success） |
 | 可复现性能基准 | ✅ `benchmarks/run_benchmarks.py` + `benchmarks/results.json` |
 | 示例与教程 | ✅ `examples/`（论文示例、模拟 E2E） |

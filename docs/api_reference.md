@@ -1,4 +1,4 @@
-# API 参考（hoi_toolkit 0.6.0）
+# API 参考（hoi_toolkit 0.7.0）
 
 > 本文档只列与“高阶交互有向图 + 原始 GLMY 同调 + 持续同调”相关的公共 API；
 > 估计器与旧版拓扑接口见 `README.md`。
@@ -136,7 +136,24 @@
 | `ComputationLimitError` | 允许路径数超过 `max_paths` 预算 |
 | `AssertionError` | `check_boundary_squared()` 发现内部一致性失败（理论上不应出现） |
 
-## 7. 最小示例
+## 7. MCP server（`hoi_toolkit.mcp_server`，0.7 新增）
+
+纯标准库实现的 MCP（Model Context Protocol）stdio server，让 AI 客户端把工具包当工具直接调用。
+
+- 启动：`python -m hoi_toolkit.mcp_server`、安装后的 `hoi-mcp`、`python -m hoi_toolkit mcp`，
+  或直接运行 `hoi_toolkit/mcp_server.py`。
+- 可嵌入测试的入口：`serve_stdio(stdin=None, stdout=None, server=None) → int`、
+  `McpServer().handle(message) → dict | None`。
+- 协议：逐行 UTF-8 JSON-RPC 2.0；支持协议版本 `2024-11-05`、`2025-03-26`、`2025-06-18`；
+  能力只有 `tools`（`listChanged: false`）；支持 `initialize`、`ping`、`tools/list`、`tools/call`。
+- 6 个只读工具：`validate_higher_order_digraph`、`flatten_higher_order_digraph`、
+  `primitive_homology`、`relative_homology`、`skeleton_persistence`、`hyperedges_homology`。
+- 结果：`content[0].text` 为格式化 JSON，同时提供 `structuredContent`；参数/计算错误以
+  `result.isError=true` 返回；未知工具 `-32602`、未知方法 `-32601`、坏 JSON `-32700`。
+- 预算：`max_degree` 1–6、`max_paths` ≤ 2,000,000；`field="Q"` 时不得传 `prime`。
+- 客户端配置与完整示例见 [`docs/mcp_server.md`](mcp_server.md)。
+
+## 8. 最小示例
 
 ```python
 from hoi_toolkit import (

@@ -3,6 +3,25 @@
 All notable changes to `hoi-toolkit` are documented here. This project uses semantic
 versioning for its public API (`0.x` minor releases may still refine new modules).
 
+## 0.7.0 — 2026-12-23
+
+### Added
+- **Zero-dependency MCP server** (`hoi_toolkit/mcp_server.py`, stdio, JSON-RPC 2.0)
+  exposing six read-only tools to AI clients: `validate_higher_order_digraph`,
+  `flatten_higher_order_digraph`, `primitive_homology`, `relative_homology`,
+  `skeleton_persistence`, `hyperedges_homology` (all over `F_p` or exact `Q`).
+- Entry points: `python -m hoi_toolkit.mcp_server`, the `hoi-mcp` console script,
+  `python -m hoi_toolkit mcp`, or running `hoi_toolkit/mcp_server.py` directly.
+- Docs: `docs/mcp_server.md` (client configuration for Claude Desktop / Cursor /
+  WorkBuddy, tool reference, graph and hyperedge input formats, limits, error codes).
+- Tests: `tests/test_mcp_server.py` (5 end-to-end tests: protocol handshake and
+  version fallback, all six tools incl. paper Examples 3.5/6.2/7.2, hyperedge graph
+  round-trip, invalid parameters, unknown tool/method, malformed JSON, batch
+  rejection, direct-script launch).
+
+### Changed
+- Version 0.7.0; README documents MCP setup and installs by the `v0.7.0` tag.
+
 ## 0.6.0 — 2026-12-22
 
 ### Added

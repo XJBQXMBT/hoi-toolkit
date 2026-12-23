@@ -85,11 +85,16 @@ The core package has no third-party dependencies. Its main components are:
    be checked independently. A deterministic Miller–Rabin test rejects composite
    coefficient moduli.
 
-4. **Data bridge and CLI.** `hyperedges_to_higher_order_digraph` maps directed
-   hyperedges to nested interactions with an explicit, documented bracketing
-   convention. The command `python -m hoi_toolkit primitive` accepts JSON graphs or
-   hyperedge JSON files (`--hyperedges`), selects `F_p` or `Q`, prints Betti
-   numbers, optional generators and barcodes, and writes JSON.
+4. **Data bridge, CLI and MCP server.** `hyperedges_to_higher_order_digraph` maps
+   directed hyperedges to nested interactions with an explicit, documented
+   bracketing convention. The command `python -m hoi_toolkit primitive` accepts JSON
+   graphs or hyperedge JSON files (`--hyperedges`), selects `F_p` or `Q`, prints
+   Betti numbers, optional generators and barcodes, and writes JSON. For agent
+   interoperability, a zero-dependency Model Context Protocol (MCP) server over
+   stdio exposes six read-only tools (`validate_higher_order_digraph`,
+   `flatten_higher_order_digraph`, `primitive_homology`, `relative_homology`,
+   `skeleton_persistence`, `hyperedges_homology`) so LLM-based assistants can
+   invoke the computations directly without writing Python.
 
 The package preserves compatibility with the earlier version's estimator and
 tree-complex interfaces. The new modules are exported from the top level, and
@@ -125,6 +130,10 @@ not only example outputs:
   Fraction-valued RREF on 60 random matrices, and the full Q-mode pipeline
   (homology, relative homology, persistence, induced maps and JSON output) is
   compared with the large-prime computation on random graphs.
+- **MCP tool layer.** End-to-end tests spawn the server over stdio and verify the
+  handshake, protocol-version fallback, all six tools (including the paper's
+  Examples 3.5, 6.2 and 7.2), a hyperedge-to-graph round trip, argument bounds,
+  and JSON-RPC error codes for unknown tools, unknown methods and malformed JSON.
 - **End-to-end checks.** A simulated four-species ODE system containing two
   second-order interactions was sampled as 80 noisy trajectories, passed through
   the estimator and the hyperedge bridge, and analysed homologically; all six true

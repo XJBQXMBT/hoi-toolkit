@@ -383,6 +383,12 @@ def cmd_primitive(args):
         print("已写出:", args.json_path)
 
 
+def cmd_mcp(args):
+    """启动 MCP server（stdio），供 AI 客户端把同调计算当工具调用。"""
+    from .mcp_server import serve_stdio
+    serve_stdio()
+
+
 def main():
     p = argparse.ArgumentParser(prog="hoi_toolkit", description="HOI 超网络工具包")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -457,6 +463,9 @@ def main():
     pr.add_argument("--barcode-degree", type=int, default=None, dest="barcode_degree")
     pr.add_argument("--json", dest="json_path", default=None)
     pr.set_defaults(func=cmd_primitive)
+
+    mc = sub.add_parser("mcp", help="启动 MCP server（stdio，供 AI 客户端调用；等同 python -m hoi_toolkit.mcp_server）")
+    mc.set_defaults(func=cmd_mcp)
 
     args = p.parse_args()
     args.func(args)
