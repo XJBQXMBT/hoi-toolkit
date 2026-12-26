@@ -11,6 +11,31 @@ versioning for its public API (`0.x` minor releases may still refine new modules
   publishes to PyPI via OIDC without any long-lived API token. Step-by-step setup is
   documented in `docs/publishing.md`.
 
+## 0.8.0 — 2026-12-26
+
+### Added
+- **Standard regular GLMY path complex Ω** (`hoi_toolkit/primitive_glmy.py`): new
+  `regular` flag on `PrimitivePathComplex`, `primitive_homology`, and
+  `relative_homology` (default `False`, preserving the original primitive path
+  complex Π behavior for backward compatibility). When `regular=True`, faces with
+  consecutive repeated vertices vanish in the quotient, matching the standard
+  regular GLMY convention on digraphs with reciprocal edges. Convenience entries:
+  `regular_homology` and `regular_relative_homology`.
+- **Multi-view local path-homology feature family for KG link prediction**
+  (`hoi_toolkit/kg_features.py`, zero third-party dependencies): `local_subgraph`,
+  `assign_filtration_weights`, `pph_view`, `intcomplex_view`, `hypergraph_view`,
+  `multiresolution_view`, `path_laplacian_spectrum`, `persistence_vectorization`,
+  `feature_groups`, `extract_multiview_features`, `subgraph_cache_key`.
+
+### Tests
+- `tests/test_regular_glmy.py`: regression on the Π vs Ω reciprocal-edge counterexample,
+  ∂²=0 and the combinatorial criterion under `regular=True`.
+- `tests/test_kg_features.py`: unit tests for graph filters, feature views and cache keys.
+
+### Compatibility
+- Fully backward compatible with 0.7.0: all 48 public exports are additive, and the
+  original primitive GLMY pipeline is unchanged with `regular=False` (default).
+
 ## 0.7.0 — 2026-12-23
 
 ### Added

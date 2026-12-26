@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "hoi-toolkit: primitive GLMY homology and interaction-order persistence for higher-order interaction digraphs"
 type: software
-version: 0.7.0
-date-released: 2026-12-23
+version: 0.8.0
+date-released: 2026-12-26
 license: MIT
 url: "https://github.com/XJBQXMBT/hoi-toolkit"
 repository-code: "https://github.com/XJBQXMBT/hoi-toolkit"

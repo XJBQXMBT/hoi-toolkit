@@ -1,6 +1,6 @@
 # hoi_toolkit
 
-从时间序列估计**高阶相互作用超网络**，并计算它的拓扑形状；0.3 起内置**高阶交互有向图 + 原始 GLMY 同调**（论文 Dong–Zhong–Li）的计算引擎；0.7 起附带**零依赖 MCP server**，Claude Desktop / Cursor / WorkBuddy 等 AI 客户端可直接把同调计算当工具调用。零第三方依赖，纯 Python 标准库。
+从时间序列估计**高阶相互作用超网络**，并计算它的拓扑形状；0.3 起内置**高阶交互有向图 + 原始 GLMY 同调**（论文 Dong–Zhong–Li）的计算引擎；0.7 起附带**零依赖 MCP server**，Claude Desktop / Cursor / WorkBuddy 等 AI 客户端可直接把同调计算当工具调用；0.8 起增加**标准正则 GLMY 路径复形 Ω** 与**面向 KG 链接预测的多视角局部路径同调特征族**。零第三方依赖，纯 Python 标准库。
 
 ```
 物种 × 时间  ──►  独立增长 + 相互作用  ──►  超网络（节点/边/超边）  ──►  Betti 数 · 持久条码
@@ -28,7 +28,7 @@
 pip install hoi-toolkit
 
 # 1) 直接从 GitHub 安装（无需等 PyPI；固定到版本标签，结果可复现）
-pip install "git+https://github.com/XJBQXMBT/hoi-toolkit.git@v0.7.0"
+pip install "git+https://github.com/XJBQXMBT/hoi-toolkit.git@v0.8.0"
 
 # 2) 克隆后本地可编辑安装
 git clone https://github.com/XJBQXMBT/hoi-toolkit.git
@@ -66,7 +66,7 @@ G = HigherOrderDigraph(vertices=[0, 1, 2],
 print(primitive_homology(G, max_degree=2).betti)  # {0: 1, 1: 1, 2: 0}
 ```
 
-> 分享/引用：仓库 <https://github.com/XJBQXMBT/hoi-toolkit>，版本标签 `v0.7.0`，
+> 分享/引用：仓库 <https://github.com/XJBQXMBT/hoi-toolkit>，版本标签 `v0.8.0`，
 > 许可证 MIT。`CITATION.cff` 已包含引用元数据。
 
 ## 在 AI 应用里使用（MCP server）
@@ -84,7 +84,7 @@ print(primitive_homology(G, max_degree=2).betti)  # {0: 1, 1: 1, 2: 0}
 | `hyperedges_homology` | 有向超边 `{tail, head, sign, weight}` → HOI 图 → 同调/持续条形码；可返回编码后的图定义 |
 
 **客户端配置**（Claude Desktop `claude_desktop_config.json`、Cursor `.cursor/mcp.json`、
-WorkBuddy 自定义连接器均为此格式；先 `pip install` 上述 v0.7.0）：
+WorkBuddy 自定义连接器均为此格式；先 `pip install` 上述 v0.8.0）：
 
 ```json
 {

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hoi-toolkit"
-version = "0.7.0"
+version = "0.8.0"
 description = "Exact primitive GLMY homology and interaction-order persistence for higher-order interaction digraphs, with a zero-dependency MCP server for AI tool calling"
 readme = "README.md"
 requires-python = ">=3.8"

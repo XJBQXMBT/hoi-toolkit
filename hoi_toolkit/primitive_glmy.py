@@ -130,12 +130,24 @@ def _json_scalar(x: Any) -> Any:
 # 链与边界（路径元组 <-> 稀疏向量）
 # ===========================================================================
 
-def boundary_chain(chain: Mapping[Tuple[Any, ...], Any], p: Any) -> Dict[Tuple[Any, ...], Any]:
+def _has_consecutive_repeat(face: Tuple[Any, ...]) -> bool:
+    """判断路径面是否含相邻重复顶点（正则 GLMY 商空间中此类面为 0）。"""
+    return any(face[i] == face[i + 1] for i in range(len(face) - 1))
+
+
+def boundary_chain(
+    chain: Mapping[Tuple[Any, ...], Any],
+    p: Any,
+    *,
+    regular: bool = False,
+) -> Dict[Tuple[Any, ...], Any]:
     """对链（basis 路径 -> 系数）施加全路径模上的边界算子 ∂。
 
     0-路径（单顶点）的边界定义为 0；正阶路径按交替符号删去每个顶点：
     ``∂ E_{A0...An} = Σ_{q=0}^n (-1)^q E_{A0...Âq...An}``。
-    本函数不丢弃任何面（非法面也会保留，交由 ``Ω_n`` 的核条件判定）。
+    默认（``regular=False``，原始路径复形 Π）不丢弃任何面（非法面也会保留，
+    交由 ``Ω_n`` 的核条件判定）。``regular=True`` 时进入标准正则 GLMY 商空间，
+    含相邻重复顶点的面（如返回路径删中点得到的 ``(a,a)``）在商中为 0，故跳过。
     ``p`` 可以是素数 int 或域对象/``"Q"``。
     """
     F = as_field(p)
@@ -146,6 +158,8 @@ def boundary_chain(chain: Mapping[Tuple[Any, ...], Any], p: Any) -> Dict[Tuple[A
             continue
         for q in range(len(path)):
             face = path[:q] + path[q + 1:]
+            if regular and _has_consecutive_repeat(face):
+                continue
             term = c if q % 2 == 0 else F.neg(c)
             val = F.add(acc.get(face, 0), term)
             if val:
@@ -257,6 +271,10 @@ class PrimitivePathComplex:
         任一维允许路径数量上限；超出抛 :class:`ComputationLimitError`。
     field : "Fp" | "Q"
         系数域。默认 ``"Fp"``；``"Q"`` 为有理数域精确计算（此时 ``prime`` 必须留默认）。
+    regular : bool
+        默认 ``False``（原始路径复形 Π，保留返回路径的对角禁止面 ``(a,a)``，
+        向后兼容）。``True`` 时采用标准正则 GLMY 路径复形 Ω，将含相邻重复顶点
+        的商空间零面对应项从边界与核条件中剔除。无互反边有向图上两者一致。
     """
 
     def __init__(
@@ -267,6 +285,7 @@ class PrimitivePathComplex:
         prime: int = DEFAULT_PRIME,
         max_paths: int = DEFAULT_MAX_PATHS,
         field: str = "Fp",
+        regular: bool = False,
     ) -> None:
         if isinstance(max_degree, bool) or not isinstance(max_degree, int) or max_degree < 0:
             raise ValueError("max_degree 必须是非负整数")
@@ -284,6 +303,7 @@ class PrimitivePathComplex:
         self.max_degree = int(max_degree)
         self.chain_top = self.max_degree + 1
         self.max_paths = int(max_paths)
+        self.regular = bool(regular)
 
         self.paths: Dict[int, List[Tuple[Any, ...]]] = {}
         self.path_index: Dict[int, Dict[Tuple[Any, ...], int]] = {}
@@ -348,6 +368,8 @@ class PrimitivePathComplex:
                 vec: SparseVector = {}
                 for q in range(n + 1):
                     face = path[:q] + path[q + 1:]
+                    if self.regular and _has_consecutive_repeat(face):
+                        continue
                     if face not in allowed_prev:
                         rid = forbidden.get(face)
                         if rid is None:
@@ -379,7 +401,7 @@ class PrimitivePathComplex:
             idx = self.path_index[n - 1]
             cols: List[SparseVector] = []
             for chain in self.omega[n]:
-                w = boundary_chain(chain, F)
+                w = boundary_chain(chain, F, regular=self.regular)
                 vec: SparseVector = {}
                 for path, coef in w.items():
                     j = idx.get(path)
@@ -562,7 +584,7 @@ class PrimitivePathComplex:
             solver = self.coordinate_solver(n - 1)
             idx = self.path_index[n - 1]
             for chain in self.omega[n]:
-                w = boundary_chain(chain, F)
+                w = boundary_chain(chain, F, regular=self.regular)
                 vec: SparseVector = {}
                 for path, coef in w.items():
                     j = idx.get(path)
@@ -577,7 +599,7 @@ class PrimitivePathComplex:
                     solver.solve(vec)
                 except ValueError as exc:
                     raise AssertionError("∂(Ω_%d) 不落在 Ω_%d 中" % (n, n - 1)) from exc
-                if boundary_chain(w, F):
+                if boundary_chain(w, F, regular=self.regular):
                     raise AssertionError("∂² != 0 at degree %d" % n)
         return True
 
@@ -628,15 +650,27 @@ def primitive_homology(
     max_paths: int = DEFAULT_MAX_PATHS,
     with_generators: bool = False,
     field: str = "Fp",
+    regular: bool = False,
 ) -> HomologyResult:
     """计算高阶交互有向图（或展平有向图）的原始 GLMY 同调。
 
     ``field="Fp"``（默认）在素域计算；``field="Q"`` 在有理数域做精确特征 0 计算
     （较慢，建议用于小/中等规模及核对小素数的挠元差异）。
+    ``regular=True`` 切换为标准正则 GLMY 路径复形 Ω（详见 ``PrimitivePathComplex``）。
     """
     cx = PrimitivePathComplex(
-        digraph, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
+        digraph, max_degree=max_degree, prime=prime, max_paths=max_paths,
+        field=field, regular=regular)
     return cx.homology(with_generators=with_generators)
+
+
+def regular_homology(
+    digraph: Union[FlatDigraph, HigherOrderDigraph],
+    max_degree: int = 2,
+    **kwargs: Any,
+) -> HomologyResult:
+    """标准正则 GLMY 路径同调（``regular=True`` 的便捷入口）。"""
+    return primitive_homology(digraph, max_degree=max_degree, regular=True, **kwargs)
 
 
 # ===========================================================================
@@ -684,16 +718,23 @@ def relative_homology(
     prime: int = DEFAULT_PRIME,
     max_paths: int = DEFAULT_MAX_PATHS,
     field: str = "Fp",
+    regular: bool = False,
 ) -> HomologyResult:
-    """计算相对同调 ``H_n(G, G0)``（定义 6.1），``G0`` 必须为 ``G`` 的子高阶交互有向图。"""
+    """计算相对同调 ``H_n(G, G0)``（定义 6.1），``G0`` 必须为 ``G`` 的子高阶交互有向图。
+
+    ``regular=True`` 使用标准正则 GLMY 路径复形 Ω；默认 ``False`` 保持历史
+    ``hoi-toolkit`` 原始路径复形 Π 口径（向后兼容）。
+    """
     if not isinstance(G, HigherOrderDigraph) or not isinstance(G0, HigherOrderDigraph):
         raise TypeError("G 与 G0 必须是 HigherOrderDigraph")
     if not G0.is_subobject_of(G):
         raise ValueError("G0 必须是 G 的子高阶交互有向图")
     big = PrimitivePathComplex(
-        G, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
+        G, max_degree=max_degree, prime=prime, max_paths=max_paths,
+        field=field, regular=regular)
     small = PrimitivePathComplex(
-        G0, max_degree=max_degree, prime=prime, max_paths=max_paths, field=field)
+        G0, max_degree=max_degree, prime=prime, max_paths=max_paths,
+        field=field, regular=regular)
     b_big = big.betti()
     b_small = small.betti()
     r: Dict[int, int] = {}
@@ -718,6 +759,11 @@ def relative_homology(
         path_counts={n: len(big.paths[n]) for n in range(max_degree + 1)},
         field=big.field_name,
     )
+
+
+def regular_relative_homology(G: HigherOrderDigraph, G0: HigherOrderDigraph, **kwargs: Any) -> HomologyResult:
+    """标准正则 GLMY 口径的相对同调（``regular=True`` 的便捷入口）。"""
+    return relative_homology(G, G0, regular=True, **kwargs)
 
 
 # ===========================================================================

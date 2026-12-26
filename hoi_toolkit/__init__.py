@@ -56,7 +56,9 @@ from .primitive_glmy import (
     InducedHomologyMap,
     PrimitivePathComplex,
     primitive_homology,
+    regular_homology,
     relative_homology,
+    regular_relative_homology,
     skeleton_persistence,
     skeleton_rank_invariant,
     barcode_rank_invariant,
@@ -73,7 +75,22 @@ from .paper_examples import (
 )
 from .conversion import hyperedges_to_higher_order_digraph
 
-__version__ = "0.7.0"
+# ---- 0.8：KG 链接预测的多视角局部路径同调特征族 ----
+from .kg_features import (
+    extract_multiview_features,
+    feature_groups,
+    local_subgraph,
+    assign_filtration_weights,
+    path_laplacian_spectrum,
+    intcomplex_view,
+    hypergraph_view,
+    persistence_vectorization,
+    multiresolution_view,
+    pph_view,
+    subgraph_cache_key,
+)
+
+__version__ = "0.8.0"
 
 __all__ = [
     # 数据/估计/旧拓扑接口
@@ -91,7 +108,8 @@ __all__ = [
     # 原始 GLMY 同调
     "ComputationLimitError", "HomologyResult", "InducedHomologyMap",
     "PrimitivePathComplex",
-    "primitive_homology", "relative_homology",
+    "primitive_homology", "regular_homology",
+    "relative_homology", "regular_relative_homology",
     "skeleton_persistence", "skeleton_rank_invariant", "barcode_rank_invariant",
     "format_barcode",
     "induced_chain_map", "induced_homology_map", "mayer_vietoris_conditions",
@@ -99,4 +117,9 @@ __all__ = [
     "example_3_5", "example_6_2_pair", "example_6_9_excision", "example_7_2",
     # 超边 -> HOI 有向图
     "hyperedges_to_higher_order_digraph",
+    # KG 多视角局部路径同调特征族
+    "extract_multiview_features", "feature_groups", "local_subgraph",
+    "assign_filtration_weights", "path_laplacian_spectrum",
+    "intcomplex_view", "hypergraph_view", "persistence_vectorization",
+    "multiresolution_view", "pph_view", "subgraph_cache_key",
 ]
