@@ -332,7 +332,34 @@ def hypergraph_view(weighted_edges, thresholds=HO_THRESHOLDS, max_trees=HO_MAX_T
 # hyperedge incidence spectrum + regular GLMY path homology (V5).
 # v2-364 = V1 165 + V2 68 + V3 40 + V4 21 + V5 27 + V6 43.
 # ---------------------------------------------------------------------------
-V2_VERSION = "mv2.0-regular-364"
+V2_VERSION = "mv2.0-regular-364"  # research schema identifier, retained for compatibility
+TOOLKIT_V2_SCHEMA = "hoi-toolkit-v2-259"
+
+
+def _grid(ts):
+    import math
+    ts = tuple(map(float, ts))
+    if (not ts or not all(map(math.isfinite, ts))
+            or any(b - a <= 1e-9 for a, b in zip(ts, ts[1:]))
+            or len({round(t * 10) for t in ts}) != len(ts)):
+        raise ValueError("use increasing finite thresholds with distinct tenth-unit keys")
+    return ts
+
+
+def _check_v2(edges, vertices=()):
+    import math
+    seen, names = set(), {}
+    def atom(x):
+        if isinstance(x, (tuple, list)) or names.setdefault(str(x), x) != x:
+            raise ValueError("v2 needs distinct string representations of atomic nodes")
+    for x in vertices:
+        atom(x)
+    for a, b, w in edges:
+        atom(a)
+        atom(b)
+        if a == b or (a, b) in seen or not math.isfinite(float(w)) or float(w) < 0:
+            raise ValueError("v2 needs a simple loopless graph and finite nonnegative weights")
+        seen.add((a, b))
 
 
 def select_interactions_v2(weighted_edges, max_trees=HO_MAX_TREES):
@@ -341,6 +368,10 @@ def select_interactions_v2(weighted_edges, max_trees=HO_MAX_TREES):
     Each record is ``{"kind", "tree", "tail", "head", "weight"}``; ordering key is
     ``(weight, kind, repr(tree))``. Leaves are string identifiers.
     """
+    weighted_edges = list(weighted_edges)
+    _check_v2(weighted_edges)
+    if not isinstance(max_trees, int) or max_trees < 0:
+        raise ValueError("max_trees must be a nonnegative integer")
     adj, radj = {}, {}
     for a, b, w in weighted_edges:
         adj.setdefault(a, []).append((b, float(w)))
@@ -368,10 +399,10 @@ def select_interactions_v2(weighted_edges, max_trees=HO_MAX_TREES):
     return recs[:max_trees]
 
 
-def _intcomplex_weighted_v2(weighted_edges, selected):
+def _intcomplex_weighted_v2(weighted_edges, selected, vertices=()):
     """Generators for the leaf-graded interaction complex: vertices (deg 1, w 0),
     observed directed edges (deg 2, edge weight), selected three-leaf trees (deg 3)."""
-    weighted = {}
+    weighted = {str(x): 0.0 for x in vertices}
     for a, b, w in weighted_edges:
         sa, sb = str(a), str(b)
         weighted.setdefault(sa, 0.0)
@@ -390,16 +421,20 @@ def _intcomplex_weighted_v2(weighted_edges, selected):
 
 
 def intcomplex_view_v2(weighted_edges, thresholds=HO_THRESHOLDS, max_trees=HO_MAX_TREES,
-                       selected=None):
+                       selected=None, *, vertices=()):
     """Leaf-graded interaction-tree complex (v2 V4, 21 features, multiplicity-aware).
 
     Allowed chains C_p(t) = A_p(t) cap partial^{-1}(A_{p-1}(t)) are equivalent to the
     kernel/boundary construction of :class:`IntComplex`; barcode summaries count the
     interval multiplicities.
     """
+    thresholds = _grid(thresholds)
+    weighted_edges = list(weighted_edges)
+    vertices = tuple(vertices)
+    _check_v2(weighted_edges, vertices)
     if selected is None:
         selected = select_interactions_v2(weighted_edges, max_trees)
-    weighted = _intcomplex_weighted_v2(weighted_edges, selected)
+    weighted = _intcomplex_weighted_v2(weighted_edges, selected, vertices)
     out = {"ic_n_trees": float(len(selected)), "ic_max_deg": 1.0}
     ic = IntComplex(weighted)
     out["ic_max_deg"] = float(ic.max_deg)
@@ -437,10 +472,17 @@ def hypergraph_view_v2(weighted_edges, thresholds=HO_THRESHOLDS, max_trees=HO_MA
     active hyperedges; at the terminal threshold the interactions are flattened to a
     digraph and ``beta_1, beta_2`` are computed with the regular GLMY complex Omega.
     """
+    thresholds = _grid(thresholds)
+    weighted_edges = list(weighted_edges)
+    _check_v2(weighted_edges)
     if selected is None:
         selected = select_interactions_v2(weighted_edges, max_trees)
     nodes = sorted({x for a, b, _ in weighted_edges for x in (a, b)}, key=str)
     v_idx = {x: i for i, x in enumerate(nodes)}
+    if _np is None and selected:
+        import warnings
+        warnings.warn("V5 eigenvalues unavailable without NumPy; -1 marks missing values",
+                      RuntimeWarning, stacklevel=2)
     out = {"hg_n_hyperedges": float(len(selected))}
     for t in thresholds:
         pt = "hg_t%02d" % int(round(t * 10))
@@ -465,9 +507,9 @@ def hypergraph_view_v2(weighted_edges, thresholds=HO_THRESHOLDS, max_trees=HO_MA
             out["%s_lap_trace" % pt] = float(_np.trace(L))
         else:
             for j in range(4):
-                out["%s_lap_nz%d" % (pt, j)] = 0.0
-            out["%s_lap_trace" % pt] = 0.0
-        if abs(t - thresholds[-1]) < 1e-9:
+                out["%s_lap_nz%d" % (pt, j)] = -1.0 if sel else 0.0
+            out["%s_lap_trace" % pt] = 1.5 * len(sel)
+        if t == thresholds[-1]:
             if sel:
                 he_list = [{"tail": list(rec["tail"]),
                             "head": (list(rec["head"]) if isinstance(rec["head"], tuple)
@@ -594,8 +636,14 @@ def extract_multiview_features(edges, u, v, r=None, k1=2, k2=2,
     """Compute the full multi-view path-homological feature family for (u, v, r).
 
     ``edges``: iterable of training triples ``(h, r, t)`` or ``(h, t)``.
-    Returns a flat ``dict[str, float]`` suitable for any classifier.
+    Default v2 changes the schema to 259 keys. Use feature_version="v1"
+    for 269 legacy keys. Refit models and invalidate caches on migration.
+    Without NumPy, active V5 eigenvalues use -1 (missing).
     """
+    if feature_version not in ("v1", "v2"):
+        raise ValueError("feature_version must be v1 or v2")
+    if iter(edges) is edges:
+        edges = list(edges)
     nodes, sub_edges, layer, truncated = local_subgraph(
         edges, u, v, k1=k1, k2=k2, max_nodes=max_nodes, max_edges=max_edges)
     w = assign_filtration_weights(sub_edges, layer)
@@ -611,7 +659,7 @@ def extract_multiview_features(edges, u, v, r=None, k1=2, k2=2,
         selected = select_interactions_v2(w, max_trees)
     if include_intcomplex:
         if feature_version == "v2":
-            feats.update(intcomplex_view_v2(w, max_trees=max_trees, selected=selected))
+            feats.update(intcomplex_view_v2(w, max_trees=max_trees, selected=selected, vertices=nodes))
         else:
             feats.update(intcomplex_view(w, max_trees=max_trees))
     if include_hypergraph:

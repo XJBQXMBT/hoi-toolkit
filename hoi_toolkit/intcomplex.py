@@ -103,8 +103,8 @@ def _rank(rows, ncols, prime=PRIME):
     rows = [r for r in rows if any(r)]
     if not rows:
         return 0
-    if _np is not None and ncols > 0:
-        mat = _np.asarray(rows, dtype=_np.int64) % prime
+    if _np is not None and ncols > 0 and (prime - 1)**2 <= (1 << 63) - 1:
+        mat = _np.asarray([[int(x) % prime for x in row] for row in rows], dtype=_np.int64) % prime
         nrows = mat.shape[0]
         rank = 0
         for col in range(ncols):
@@ -153,9 +153,9 @@ def _rank(rows, ncols, prime=PRIME):
 
 def _nullspace(rows, ncols, prime=PRIME):
     """返回零空间的一组基，每个基向量长度 ncols。"""
-    if _np is not None and ncols > 0:
+    if _np is not None and ncols > 0 and (prime - 1)**2 <= (1 << 63) - 1:
         if rows:
-            mat = _np.asarray(rows, dtype=_np.int64) % prime
+            mat = _np.asarray([[int(x) % prime for x in row] for row in rows], dtype=_np.int64) % prime
         else:
             mat = _np.zeros((0, ncols), dtype=_np.int64)
         nrows = mat.shape[0]
@@ -271,7 +271,7 @@ class IntComplex:
         return [[mat[r][c] for c in cols] for r in rows]
 
     def spaces(self, threshold):
-        """返回每个维度 d 的 (允许链空间维数, 闭链空间维数, 边界像维数)。"""
+        """返回每个维度 d 的 (Betti 数, 闭链空间维数, 边界像维数)。"""
         active = {t for t, w in self.weighted.items() if w <= threshold}
         for t in list(active):
             active |= tree_leaves(t)          # 顶点作为 0 维胞腔自动进入

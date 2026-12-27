@@ -28,9 +28,10 @@ versioning for its public API (`0.x` minor releases may still refine new modules
   barcode multiplicity vs Betti, V5 regular-Omega counterexample, self-loop guard.
 
 ### Compatibility
-- `feature_version="v1"` reproduces the 0.8.0 output (269 features with the
-  zero-dependency PPH views; adding optional PathHomFast/phlite V1 features yields
-  the research pipeline's 364-dim v2 vector).
+- Legacy v1 has 269 keys. Toolkit v2 defaults to 259. The separate research
+  extractor has 364 (165 instead of 60 in the first block). See README for migration.
+  V4 includes isolated vertices. Without NumPy, unavailable v2 spectral values
+  use -1 and issue a warning. Invalid versions and ambiguous grids are rejected.
 
 ## Unreleased
 

@@ -1,5 +1,20 @@
 # hoi_toolkit
 
+## 0.9.0 migration / 特征迁移
+
+Default extractor changed. Use feature_version="v1" for the 269-key legacy schema.
+The v2 toolkit has 259 keys (60+68+40+21+27+43). The separate research pipeline
+uses 165 first-block keys and 364 total. Installing optional packages does not
+switch schemas. Refit models and separate caches by schema, dependency backend
+and options. NumPy is required for full spectral values. Without it the v2
+extractor warns and uses -1 for active V5
+eigenvalues. V5 trace is still computed. Legacy V3 without NumPy gives a primitive Betti proxy and zero spectral placeholders. Do not mix backends. Direct V4 calls should pass vertices=
+to include isolates. Supply a simple loopless graph with distinct string IDs,
+finite nonnegative weights, and selected records from the same edge list only.
+A three-leaf tree has three deletion faces. A missing partner edge constrains
+linear combinations and is never automatically activated.
+
+
 从时间序列估计**高阶相互作用超网络**，并计算它的拓扑形状；0.3 起内置**高阶交互有向图 + 原始 GLMY 同调**（论文 Dong–Zhong–Li）的计算引擎；0.7 起附带**零依赖 MCP server**，Claude Desktop / Cursor / WorkBuddy 等 AI 客户端可直接把同调计算当工具调用；0.8 起增加**标准正则 GLMY 路径复形 Ω** 与**面向 KG 链接预测的多视角局部路径同调特征族**。零第三方依赖，纯 Python 标准库。
 
 ```
@@ -28,7 +43,7 @@
 pip install hoi-toolkit
 
 # 1) 直接从 GitHub 安装（无需等 PyPI；固定到版本标签，结果可复现）
-pip install "git+https://github.com/XJBQXMBT/hoi-toolkit.git@v0.8.0"
+pip install "git+https://github.com/XJBQXMBT/hoi-toolkit.git@v0.9.0"
 
 # 2) 克隆后本地可编辑安装
 git clone https://github.com/XJBQXMBT/hoi-toolkit.git
@@ -66,7 +81,7 @@ G = HigherOrderDigraph(vertices=[0, 1, 2],
 print(primitive_homology(G, max_degree=2).betti)  # {0: 1, 1: 1, 2: 0}
 ```
 
-> 分享/引用：仓库 <https://github.com/XJBQXMBT/hoi-toolkit>，版本标签 `v0.8.0`，
+> 分享/引用：仓库 <https://github.com/XJBQXMBT/hoi-toolkit>，版本标签 `v0.9.0`，
 > 许可证 MIT。`CITATION.cff` 已包含引用元数据。
 
 ## 在 AI 应用里使用（MCP server）
@@ -84,7 +99,7 @@ print(primitive_homology(G, max_degree=2).betti)  # {0: 1, 1: 1, 2: 0}
 | `hyperedges_homology` | 有向超边 `{tail, head, sign, weight}` → HOI 图 → 同调/持续条形码；可返回编码后的图定义 |
 
 **客户端配置**（Claude Desktop `claude_desktop_config.json`、Cursor `.cursor/mcp.json`、
-WorkBuddy 自定义连接器均为此格式；先 `pip install` 上述 v0.8.0）：
+WorkBuddy 自定义连接器均为此格式；先 `pip install` 上述 v0.9.0）：
 
 ```json
 {
