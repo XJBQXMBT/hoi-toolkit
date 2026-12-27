@@ -304,6 +304,11 @@ class PrimitivePathComplex:
         self.chain_top = self.max_degree + 1
         self.max_paths = int(max_paths)
         self.regular = bool(regular)
+        if self.regular and any(a == b for a, b in self.flat.edges):
+            raise ValueError(
+                "regular=True (standard regular GLMY Omega) requires a loopless digraph; "
+                "remove self-loops first or use regular=False"
+            )
 
         self.paths: Dict[int, List[Tuple[Any, ...]]] = {}
         self.path_index: Dict[int, Dict[Tuple[Any, ...], int]] = {}

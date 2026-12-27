@@ -32,6 +32,11 @@ from __future__ import annotations
 
 from collections import Counter
 
+try:  # optional numpy acceleration; falls back to pure Python
+    import numpy as _np
+except Exception:  # pragma: no cover
+    _np = None
+
 # ---------------------------------------------------------------- 树与边界
 
 Tree = object  # int（叶）或 (Tree, Tree)
@@ -95,9 +100,35 @@ PRIME = 1000000007
 
 def _rank(rows, ncols, prime=PRIME):
     """模素数高斯消元求秩。rows 为 list[list[int]]（已按列对齐）。"""
-    rows = [list(r) for r in rows if any(r)]
+    rows = [r for r in rows if any(r)]
     if not rows:
         return 0
+    if _np is not None and ncols > 0:
+        mat = _np.asarray(rows, dtype=_np.int64) % prime
+        nrows = mat.shape[0]
+        rank = 0
+        for col in range(ncols):
+            if rank >= nrows:
+                break
+            nz = _np.nonzero(mat[rank:, col])[0]
+            if nz.size == 0:
+                continue
+            pivot = rank + int(nz[0])
+            if pivot != rank:
+                tmp = mat[rank].copy()
+                mat[rank] = mat[pivot]
+                mat[pivot] = tmp
+            inv = pow(int(mat[rank, col]), prime - 2, prime)
+            mat[rank] = (mat[rank] * inv) % prime
+            if rank + 1 < nrows:
+                below = mat[rank + 1:, col]
+                idx = _np.nonzero(below)[0] + (rank + 1)
+                if idx.size:
+                    fac = mat[idx, col].copy()
+                    mat[idx] = (mat[idx] - fac[:, None] * mat[rank][None, :]) % prime
+            rank += 1
+        return rank
+    rows = [list(r) for r in rows]
     rank = 0
     for col in range(ncols):
         pivot = None
@@ -122,6 +153,44 @@ def _rank(rows, ncols, prime=PRIME):
 
 def _nullspace(rows, ncols, prime=PRIME):
     """返回零空间的一组基，每个基向量长度 ncols。"""
+    if _np is not None and ncols > 0:
+        if rows:
+            mat = _np.asarray(rows, dtype=_np.int64) % prime
+        else:
+            mat = _np.zeros((0, ncols), dtype=_np.int64)
+        nrows = mat.shape[0]
+        pivots = []
+        r = 0
+        for col in range(ncols):
+            if r >= nrows:
+                break
+            nz = _np.nonzero(mat[r:, col])[0]
+            if nz.size == 0:
+                continue
+            pivot = r + int(nz[0])
+            if pivot != r:
+                tmp = mat[r].copy()
+                mat[r] = mat[pivot]
+                mat[pivot] = tmp
+            inv = pow(int(mat[r, col]), prime - 2, prime)
+            mat[r] = (mat[r] * inv) % prime
+            idx = _np.nonzero(mat[:, col])[0]
+            idx = idx[idx != r]
+            if idx.size:
+                fac = mat[idx, col].copy()
+                mat[idx] = (mat[idx] - fac[:, None] * mat[r][None, :]) % prime
+            pivots.append(col)
+            r += 1
+        pivset = set(pivots)
+        free = [c for c in range(ncols) if c not in pivset]
+        basis = []
+        for f in free:
+            vec = [0] * ncols
+            vec[f] = 1
+            for i, pc in enumerate(pivots):
+                vec[pc] = (-int(mat[i, f])) % prime
+            basis.append(vec)
+        return basis
     mat = [list(r) for r in rows]
     pivots = []
     r = 0
@@ -272,11 +341,12 @@ class IntComplex:
         intervals = []
         for d in range(1, self.max_deg + 1):
             n = len(self.basis[d])
+            brank = {j: rank_of(bs[grid[j], d], n) for j in range(len(grid))}
             ranks = {}
             for i, ti in enumerate(grid):
                 for j in range(i, len(grid)):
                     tj = grid[j]
-                    ranks[i, j] = rank_join(zs[ti, d], bs[tj, d], n) - rank_of(bs[tj, d], n)
+                    ranks[i, j] = rank_join(zs[ti, d], bs[tj, d], n) - brank[j]
             for i, birth in enumerate(grid):
                 for j in range(i + 1, len(grid) + 1):
                     mult = (ranks.get((i, j - 1), 0) - ranks.get((i - 1, j - 1), 0)

@@ -154,12 +154,17 @@ def _directed_triangles(edges):
 
 def path_laplacian_spectrum(weighted_edges, thresholds=HO_THRESHOLDS,
                             k_nonzero=6, max_nodes=120):
-    """Non-harmonic spectra of L_1 = d_1^T d_1 + d_2 d_2^T on GLMY Omega_1/Omega_2.
+    """Spectrum of the edge--transitive-triangle incidence Laplacian L_1^triangle.
 
-    Omega_1 = directed edges; Omega_2 = directed 3-cycles (a->b->c, a->c).
-    Harmonic dimension equals beta_1; nonzero eigenvalues encode homotopy
-    evolution invisible to Betti numbers. Without numpy, returns trace and
-    harmonic dimension only (both available via pure combinatorics).
+    D_1 is the vertex--edge incidence matrix; D_2^triangle enumerates only
+    transitive-triangle boundaries e_bc - e_ac + e_ab, NOT the full regular GLMY
+    Omega_2 basis (which also includes return paths and differences of two-step
+    paths with missing shortcuts).  Consequently the nullity
+    dim ker L_1^triangle = dim ker D_1 - rank D_2^triangle can exceed the regular
+    beta_1 (e.g. 1 vs 0 on a single reciprocal pair), and this spectrum is not
+    claimed to equal that of the full GLMY Hodge Laplacian.  The legacy output
+    field ``*_harmonic`` is kept for cache compatibility and denotes this
+    nullity, not beta_1.  Without numpy, returns nullity and trace only.
     """
     nodes = sorted({x for a, b, _ in weighted_edges for x in (a, b)}, key=str)
     n_idx = {x: i for i, x in enumerate(nodes)}
