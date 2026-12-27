@@ -88,9 +88,12 @@ from .kg_features import (
     multiresolution_view,
     pph_view,
     subgraph_cache_key,
+    select_interactions_v2,
+    intcomplex_view_v2,
+    hypergraph_view_v2,
 )
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 __all__ = [
     # 数据/估计/旧拓扑接口
@@ -122,4 +125,5 @@ __all__ = [
     "assign_filtration_weights", "path_laplacian_spectrum",
     "intcomplex_view", "hypergraph_view", "persistence_vectorization",
     "multiresolution_view", "pph_view", "subgraph_cache_key",
+    "select_interactions_v2", "intcomplex_view_v2", "hypergraph_view_v2",
 ]

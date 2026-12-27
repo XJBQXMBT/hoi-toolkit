@@ -3,6 +3,35 @@
 All notable changes to `hoi-toolkit` are documented here. This project uses semantic
 versioning for its public API (`0.x` minor releases may still refine new modules).
 
+## 0.9.0 — 2026-12-27
+
+### Changed (feature-family default; pass `feature_version="v1"` for 0.8.0 behaviour)
+- **V4 (leaf-graded interaction-tree complex)**: generators are atomic vertices
+  (degree 1, weight 0), observed directed edges (degree 2, edge weight) and at most
+  150 selected three-leaf interactions (degree 3, max of constituent weights); barcode
+  summaries count interval multiplicities; the selected interactions are shared with
+  V5. Fixes the 0.8.0 unpacking bug that discarded the right subtree of every
+  interaction tree.
+- **V5 (balanced directed-hyperedge incidence spectrum + regular GLMY path
+  homology)**: balanced incidence `B_ve = 1{v in T_e}/|T_e| - 1{v in H_e}/|H_e|`;
+  four smallest positive eigenvalues of `B B^T`, trace and active count at each
+  threshold; at the terminal threshold `beta_1, beta_2` via `regular_homology` on the
+  flattened interaction digraph. Removes unimplemented Betti placeholders (37 -> 27).
+- `PrimitivePathComplex(regular=True)` rejects self-loops with `ValueError`.
+- `IntComplex`: optional numpy acceleration for rank/nullspace and cached boundary
+  ranks in barcodes (pure-Python fallback preserved).
+- `path_laplacian_spectrum` docstring: edge--transitive-triangle incidence spectrum.
+
+### Added
+- `select_interactions_v2`, `intcomplex_view_v2`, `hypergraph_view_v2`.
+- `tests/test_kg_features_v2.py` (5 tests): dimensions, V4 max degree 3,
+  barcode multiplicity vs Betti, V5 regular-Omega counterexample, self-loop guard.
+
+### Compatibility
+- `feature_version="v1"` reproduces the 0.8.0 output (269 features with the
+  zero-dependency PPH views; adding optional PathHomFast/phlite V1 features yields
+  the research pipeline's 364-dim v2 vector).
+
 ## Unreleased
 
 ### Added

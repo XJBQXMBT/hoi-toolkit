@@ -32,6 +32,7 @@ from .conversion import hyperedges_to_higher_order_digraph
 from .primitive_glmy import (
     ComputationLimitError,
     primitive_homology,
+    regular_homology,
     skeleton_persistence,
 )
 
@@ -326,6 +327,162 @@ def hypergraph_view(weighted_edges, thresholds=HO_THRESHOLDS, max_trees=HO_MAX_T
     return out
 
 
+# ---------------------------------------------------------------------------
+# v2 views (0.9.0): leaf-graded interaction complex (V4) and balanced directed
+# hyperedge incidence spectrum + regular GLMY path homology (V5).
+# v2-364 = V1 165 + V2 68 + V3 40 + V4 21 + V5 27 + V6 43.
+# ---------------------------------------------------------------------------
+V2_VERSION = "mv2.0-regular-364"
+
+
+def select_interactions_v2(weighted_edges, max_trees=HO_MAX_TREES):
+    """Deterministically select <= ``max_trees`` three-leaf interactions (V4/V5 shared).
+
+    Each record is ``{"kind", "tree", "tail", "head", "weight"}``; ordering key is
+    ``(weight, kind, repr(tree))``. Leaves are string identifiers.
+    """
+    adj, radj = {}, {}
+    for a, b, w in weighted_edges:
+        adj.setdefault(a, []).append((b, float(w)))
+        radj.setdefault(b, []).append((a, float(w)))
+    recs = []
+    for h, ins in radj.items():
+        ins = sorted(ins, key=lambda x: str(x[0]))
+        for i in range(len(ins)):
+            for j in range(i + 1, len(ins)):
+                a, wa = ins[i]
+                b, wb = ins[j]
+                recs.append({"kind": "co-in", "tree": ((str(a), str(b)), str(h)),
+                             "tail": [a, b], "head": h,
+                             "weight": round(max(wa, wb), 4)})
+    for a, outs in adj.items():
+        outs = sorted(outs, key=lambda x: str(x[0]))
+        for i in range(len(outs)):
+            for j in range(i + 1, len(outs)):
+                b, wb = outs[i]
+                c, wc = outs[j]
+                recs.append({"kind": "co-out", "tree": (str(a), (str(b), str(c))),
+                             "tail": [a], "head": (b, c),
+                             "weight": round(max(wb, wc), 4)})
+    recs.sort(key=lambda z: (z["weight"], z["kind"], repr(z["tree"])))
+    return recs[:max_trees]
+
+
+def _intcomplex_weighted_v2(weighted_edges, selected):
+    """Generators for the leaf-graded interaction complex: vertices (deg 1, w 0),
+    observed directed edges (deg 2, edge weight), selected three-leaf trees (deg 3)."""
+    weighted = {}
+    for a, b, w in weighted_edges:
+        sa, sb = str(a), str(b)
+        weighted.setdefault(sa, 0.0)
+        weighted.setdefault(sb, 0.0)
+        if sa == sb:
+            continue
+        key = (sa, sb)
+        ww = round(float(w), 4)
+        if key not in weighted or ww < weighted[key]:
+            weighted[key] = ww
+    for rec in selected:
+        key = rec["tree"]
+        if key not in weighted or rec["weight"] < weighted[key]:
+            weighted[key] = rec["weight"]
+    return weighted
+
+
+def intcomplex_view_v2(weighted_edges, thresholds=HO_THRESHOLDS, max_trees=HO_MAX_TREES,
+                       selected=None):
+    """Leaf-graded interaction-tree complex (v2 V4, 21 features, multiplicity-aware).
+
+    Allowed chains C_p(t) = A_p(t) cap partial^{-1}(A_{p-1}(t)) are equivalent to the
+    kernel/boundary construction of :class:`IntComplex`; barcode summaries count the
+    interval multiplicities.
+    """
+    if selected is None:
+        selected = select_interactions_v2(weighted_edges, max_trees)
+    weighted = _intcomplex_weighted_v2(weighted_edges, selected)
+    out = {"ic_n_trees": float(len(selected)), "ic_max_deg": 1.0}
+    ic = IntComplex(weighted)
+    out["ic_max_deg"] = float(ic.max_deg)
+    for t in thresholds:
+        pt = "ic_t%02d" % int(round(t * 10))
+        betti = ic.betti(t)
+        for d in (1, 2, 3):
+            out["%s_b%d" % (pt, d)] = float(betti.get(d, 0))
+    bars = ic.barcodes()
+
+    def _mult(b):
+        return int(b.get("multiplicity", 1))
+
+    finite = [(float(b["birth"]), float(b["death"]), _mult(b))
+              for b in bars if b.get("death") is not None]
+    lens = [d - b for b, d, _ in finite]
+    out["ic_bars_count"] = float(sum(_mult(b) for b in bars))
+    out["ic_bars_n_essential"] = float(sum(_mult(b) for b in bars
+                                            if b.get("death") is None))
+    out["ic_bars_max_persistence"] = float(max(lens, default=0.0))
+    out["ic_bars_sum_persistence"] = float(sum(m * (d - b) for b, d, m in finite))
+    out["ic_bars_max_birth"] = float(max((float(b["birth"]) for b in bars), default=0.0))
+    out["ic_bars_b2_count"] = float(sum(_mult(b) for b in bars if b.get("degree") == 2))
+    out["ic_bars_b3_count"] = float(sum(_mult(b) for b in bars if b.get("degree") == 3))
+    return out
+
+
+def hypergraph_view_v2(weighted_edges, thresholds=HO_THRESHOLDS, max_trees=HO_MAX_TREES,
+                       selected=None):
+    """Balanced directed-hyperedge incidence spectrum + regular GLMY path homology.
+
+    v2 V5 (27 features): for each threshold t the balanced incidence
+    ``B_ve(t) = 1{v in T_e}/|T_e| - 1{v in H_e}/|H_e|`` gives the four smallest
+    positive eigenvalues of ``B B^T`` (zero padded), its trace and the number of
+    active hyperedges; at the terminal threshold the interactions are flattened to a
+    digraph and ``beta_1, beta_2`` are computed with the regular GLMY complex Omega.
+    """
+    if selected is None:
+        selected = select_interactions_v2(weighted_edges, max_trees)
+    nodes = sorted({x for a, b, _ in weighted_edges for x in (a, b)}, key=str)
+    v_idx = {x: i for i, x in enumerate(nodes)}
+    out = {"hg_n_hyperedges": float(len(selected))}
+    for t in thresholds:
+        pt = "hg_t%02d" % int(round(t * 10))
+        sel = [rec for rec in selected if rec["weight"] <= t + 1e-9]
+        out["%s_n_active" % pt] = float(len(sel))
+        if _np is not None:
+            B = _np.zeros((len(nodes), len(sel)), dtype=float)
+            for j, rec in enumerate(sel):
+                tail, head = rec["tail"], rec["head"]
+                for x in tail:
+                    B[v_idx[x], j] += 1.0 / len(tail)
+                if isinstance(head, tuple):
+                    for x in head:
+                        B[v_idx[x], j] -= 1.0 / len(head)
+                else:
+                    B[v_idx[head], j] -= 1.0
+            L = B @ B.T
+            ev = _np.linalg.eigvalsh(L)
+            nz = ev[ev > 1e-8]
+            for j in range(4):
+                out["%s_lap_nz%d" % (pt, j)] = float(nz[j]) if j < len(nz) else 0.0
+            out["%s_lap_trace" % pt] = float(_np.trace(L))
+        else:
+            for j in range(4):
+                out["%s_lap_nz%d" % (pt, j)] = 0.0
+            out["%s_lap_trace" % pt] = 0.0
+        if abs(t - thresholds[-1]) < 1e-9:
+            if sel:
+                he_list = [{"tail": list(rec["tail"]),
+                            "head": (list(rec["head"]) if isinstance(rec["head"], tuple)
+                                     else rec["head"]),
+                            "sign": 1, "weight": 1.0} for rec in sel]
+                hd = hyperedges_to_higher_order_digraph(nodes, he_list, sign_mode="all")
+                res = regular_homology(hd, max_degree=2, field="Fp", max_paths=MAX_PATHS)
+                out["%s_b1" % pt] = float(res.betti.get(1, 0))
+                out["%s_b2" % pt] = float(res.betti.get(2, 0))
+            else:
+                out["%s_b1" % pt] = 0.0
+                out["%s_b2" % pt] = 0.0
+    return out
+
+
 def persistence_vectorization(bars_h1, grid=None, n_layers=2, img_size=4):
     """Persistence landscape + persistence image of H1 bars (pure Python)."""
     if grid is None:
@@ -432,7 +589,8 @@ def extract_multiview_features(edges, u, v, r=None, k1=2, k2=2,
                                max_nodes=200, max_edges=1000,
                                include_intcomplex=True, include_laplacian=True,
                                include_hypergraph=True, include_vectorize=True,
-                               include_multires=True, max_trees=HO_MAX_TREES):
+                               include_multires=True, max_trees=HO_MAX_TREES,
+                               feature_version="v2"):
     """Compute the full multi-view path-homological feature family for (u, v, r).
 
     ``edges``: iterable of training triples ``(h, r, t)`` or ``(h, t)``.
@@ -448,10 +606,19 @@ def extract_multiview_features(edges, u, v, r=None, k1=2, k2=2,
         feats.update(multiresolution_view(edges, u, v))
     if include_laplacian:
         feats.update(path_laplacian_spectrum(w))
+    selected = None
+    if feature_version == "v2" and (include_intcomplex or include_hypergraph):
+        selected = select_interactions_v2(w, max_trees)
     if include_intcomplex:
-        feats.update(intcomplex_view(w, max_trees=max_trees))
+        if feature_version == "v2":
+            feats.update(intcomplex_view_v2(w, max_trees=max_trees, selected=selected))
+        else:
+            feats.update(intcomplex_view(w, max_trees=max_trees))
     if include_hypergraph:
-        feats.update(hypergraph_view(w, max_trees=max_trees))
+        if feature_version == "v2":
+            feats.update(hypergraph_view_v2(w, max_trees=max_trees, selected=selected))
+        else:
+            feats.update(hypergraph_view(w, max_trees=max_trees))
     if include_vectorize:
         try:
             hd = HigherOrderDigraph(vertices=nodes,
